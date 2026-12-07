@@ -6,15 +6,15 @@
 ## Identité du binôme
 
 
-| Champ                                       | Valeur                         |
-| --------------------------------------------- | -------------------------------- |
-| Membre 1 (nom, prénom)                     | Hernandez-JR                   |
-| ETU 1 (numéro étudiant du membre 1)       | 4027                           |
-| Membre 2 (nom, prénom)                     | Honore160306                   |
-| ETU 2 (numéro étudiant du membre 2)       | 4090                           |
-| Contexte choisi (gargote, papeterie, autre) | Vente de Materiel informatique |
-| Nom du projet                               | SmartMada                      |
-| Adresse du dépôt Git                      |                                |
+| Champ                                       | Valeur                                                                            |
+| --------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Membre 1 (nom, prénom)                     | Hernandez-JR                                                                      |
+| ETU 1 (numéro étudiant du membre 1)       | 4027                                                                              |
+| Membre 2 (nom, prénom)                     | Honore160306                                                                      |
+| ETU 2 (numéro étudiant du membre 2)       | 4090                                                                              |
+| Contexte choisi (gargote, papeterie, autre) | Vente de Materiel informatique                                                    |
+| Nom du projet                               | SmartMada                                                                         |
+| Adresse du dépôt Git                      | [github.com/Honore160306/smart_tech](https://github.com/Honore160306/smart_tech)  |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -40,8 +40,8 @@
 ## Étape 1 : Organisation du binôme
 
 - [X]  Contexte et nom du projet choisis
-- [ ]  Dépôt Git partagé créé, les deux membres y ont accès
-- [ ]  `.gitignore` en place (au minimum `vendor/`)	
+- [X]  Dépôt Git partagé créé, les deux membres y ont accès
+- [X]  `.gitignore` en place (au minimum `vendor/`)
 - [ ]  Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** …
@@ -55,7 +55,7 @@
 - [X]  PHP installé (version : …)
 - [ ]  Composer installé (version : …)
 - [X]  Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ]  Environnement identique ou comparable chez les deux membres
+- [X]  Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
 
@@ -63,7 +63,7 @@
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ]  FlightPHP installé
+- [X]  FlightPHP installé
 - [ ]  Une première route répond dans le navigateur
 - [ ]  Choix de départ : minimal / squelette (barrer la mention inutile)
 - [ ]  Le rôle de chaque dossier ou fichier principal est compris
