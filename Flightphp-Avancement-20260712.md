@@ -6,15 +6,15 @@
 ## Identité du binôme
 
 
-| Champ                                       | Valeur                                                                            |
-| --------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Membre 1 (nom, prénom)                     | Hernandez-JR                                                                      |
-| ETU 1 (numéro étudiant du membre 1)       | 4027                                                                              |
-| Membre 2 (nom, prénom)                     | Honore160306                                                                      |
-| ETU 2 (numéro étudiant du membre 2)       | 4090                                                                              |
-| Contexte choisi (gargote, papeterie, autre) | Vente de Materiel informatique                                                    |
-| Nom du projet                               | SmartMada                                                                         |
-| Adresse du dépôt Git                      | [github.com/Honore160306/smart_tech](https://github.com/Honore160306/smart_tech)  |
+| Champ                                       | Valeur                                                                           |
+| --------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Membre 1 (nom, prénom)                     | Hernandez-JR                                                                     |
+| ETU 1 (numéro étudiant du membre 1)       | 4027                                                                             |
+| Membre 2 (nom, prénom)                     | Honore160306                                                                     |
+| ETU 2 (numéro étudiant du membre 2)       | 4090                                                                             |
+| Contexte choisi (gargote, papeterie, autre) | Vente de Materiel informatique                                                   |
+| Nom du projet                               | SmartMada                                                                        |
+| Adresse du dépôt Git                      | [github.com/Honore160306/smart_tech](https://github.com/Honore160306/smart_tech) |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -64,9 +64,9 @@
 ## Étape 3 : Premier « Hello » avec Flight
 
 - [X]  FlightPHP installé
-- [ ]  Une première route répond dans le navigateur
-- [ ]  Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ]  Le rôle de chaque dossier ou fichier principal est compris
+- [X]  Une première route répond dans le navigateur
+- [X]  Choix de départ : minimal / squelette (barrer la mention inutile)
+- [X]  Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
@@ -76,16 +76,16 @@
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ]  Cahier des charges lu par les deux membres
-- [ ]  Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ]  Réponses aux pistes de recherche commencées
+- [X]  Cahier des charges lu par les deux membres
+- [X]  Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [X]  Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 
-| Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
-| -------- | ---------- | ------------- | -------------- | ---------------- |
-| …     | …       | …          | …           | …             |
+| Action | Visiteur                   | Utilisateur                                                      | Gestionnaire                                 | Administrateur                           |
+| -------- | ---------------------------- | ------------------------------------------------------------------ | ---------------------------------------------- | ------------------------------------------ |
+| …     | `personne non connectée.` | `personne connectée, voir les produits et ajouter dans panier.` | `responsable de l'activité et la gestion.`  | `responsable des comptes et des droits.` |
 
 **Pistes de recherche traitées :**
 
@@ -102,8 +102,8 @@
 - [ ]  Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [X]  Fichier `schema.sql` écrit
 - [X]  Fichier `seed.sql` avec des données de démonstration
-- [ ]  Base SQLite créée à partir des scripts
-- [ ]  Connexion PDO fonctionnelle
+- [X]  Base SQLite créée à partir des scripts
+- [X]  Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
@@ -164,7 +164,7 @@
 
 - [ ]  Dépôt Git propre, avec un historique de commits lisible
 - [ ]  `README` expliquant comment installer et lancer le projet
-- [ ]  Base SQLite créée par script
+- [X]  Base SQLite créée par script
 - [ ]  Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
