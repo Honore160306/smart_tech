@@ -1,32 +1,36 @@
-Ce document fixe l'essentiel. Les détails sont à rechercher, à décider et à justifier par le binôme.
+# Mini squelette FlightPHP MVC – Validation AJAX (PHP 7 + Bootstrap)
 
-## Contexte concret: 
-Vente de matériel informatique.
+## Objectif
+- Formulaire d’inscription avec **validation AJAX** (endpoint JSON) + **soumission finale** (POST classique).
+- **Une seule source de vérité** des règles de validation côté serveur (`app/services/Validator.php`).
 
-## Choix technique: 
-Framework: Flight
-Langage de programmation: PHP
-Base de donnée: SQlite
+## Prérequis
+- PHP 7.x
+- MySQL
+- Apache (XAMPP/WAMP/MAMP)
+- FlightPHP installé (recommandé via Composer)
 
-## Rôles: 
-• Visiteur : personne non connectée.
-• Utilisateur : Personne connectée, voir les produit et ajouter dans order.
-• Gestionnaire : responsable de l'activité et la gestion.
-• Administrateur : responsable des comptes et des droits.
+## Installation Flight (option Composer)
+1) Ouvrir un terminal dans le dossier du projet
+2) Installer les dépendances :
+```bash
+composer install
+```
+> Si vous êtes offline, vous pouvez préparer le dossier `vendor/` une fois en ligne et le copier sur les PCs des étudiants.
 
-À définir : les droits précis de chaque rôle, sous forme de tableau.
+## Configuration DB
+1) Créer la base et la table : `database/schema.sql`
+2) Configurer l’accès DB : `app/config.php`
 
-## Niveaux de réalisation:
-• Niveau 1, socle : inscription, connexion, rôles, gestion des clients (liste, détail, formulaire,
-suppression).
-• Niveau 2, complet : produits et commandes, tri, recherche, filtres, tableau de bord, profil.
-• Niveau 3, avancé : mot de passe oublié par e-mail, historique, corbeille, journal des actions.
+## Lancement (XAMPP)
+- Placez le projet dans `htdocs/` (ou équivalent).
+- Accès : `http://localhost/flight-mvc-validation-skeleton/public/register`
 
-## Livrables
-• Dépôt Git avec un README
-• Script SQL du schéma et jeu de données de démonstration
-• Maquettes de l'interface
-• Application fonctionnelle
-• Note de recherche : une réponse courte par piste, avec les sources consultées
-Démonstration attendue : s'inscrire, créer un client et une commande, filtrer une liste, tenter une action
-interdite, supprimer avec confirmation, consulter le tableau de bord
+## Routes
+- GET  /register                 -> page formulaire
+- POST /register                 -> inscription (revalide + insert)
+- POST /api/validate/register     -> validation AJAX (JSON)
+
+## Notes pédagogiques
+- AJAX améliore l’UX.
+- La sécurité reste côté serveur : `POST /register` **revalide toujours**.
