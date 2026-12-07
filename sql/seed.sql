@@ -10,11 +10,11 @@ INSERT INTO role (nom) VALUES
 
 INSERT INTO utilisateur
 (nom, prenom, email, mot_de_passe, telephone, adresse, id_role) VALUES
-('Rakoto', 'Jean', 'jean@gmail.com', '123456', '0341234567', 'Antananarivo', 1),
-('Rabe', 'Marie', 'marie@gmail.com', '123456', '0321234567', 'Toamasina', 1),
-('Andria', 'Paul', 'paul@gmail.com', '123456', '0331234567', 'Antsirabe', 1),
-('Randria', 'Honore', 'gestionnaire@gmail.com', 'gestionnaire123', '0347654321', 'Antananarivo', 2),
-('Rasoa', 'Sarah', 'admin@gmail.com', 'admin123', '0327654321', 'Antananarivo', 3);
+('Rakoto', 'Jean', 'jean@gmail.com', '$2y$10$xECz2cj0heqxZeEBUYGlQOSVre/3OhH1B2SMJhMf66x4W3JBctj8e', '0341234567', 'Antananarivo', 1),
+('Rabe', 'Marie', 'marie@gmail.com', '$2y$10$xECz2cj0heqxZeEBUYGlQOSVre/3OhH1B2SMJhMf66x4W3JBctj8e', '0321234567', 'Toamasina', 1),
+('Andria', 'Paul', 'paul@gmail.com', '$2y$10$xECz2cj0heqxZeEBUYGlQOSVre/3OhH1B2SMJhMf66x4W3JBctj8e', '0331234567', 'Antsirabe', 1),
+('Randria', 'Honore', 'gestionnaire@gmail.com', '$2y$10$Lha5rJWJtMLUFp8ziQoY/ux5leU6N614B8xQLq/IQoVs8kQ7aVIPO', '0347654321', 'Antananarivo', 2),
+('Rasoa', 'Sarah', 'admin@gmail.com', '$2y$10$oDw6BBQI8qzfyKiY0jbB2u8kXQlRi8fx3xWXsXmBWaE6Ch8kBGUpC', '0327654321', 'Antananarivo', 3);
 
 -- 3. CATEGORIE
 
