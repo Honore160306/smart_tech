@@ -7,15 +7,15 @@
 ## Identité du binôme
 
 
-| Champ                                       | Valeur                                                                            |
-| --------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Membre 1 (user git)                         | Hernandez-JR                                                                      |
-| ETU 1 (numéro étudiant du membre 1)       | 4027                                                                              |
-| Membre 2 (user git)                         | Honore160306                                                                      |
-| ETU 2 (numéro étudiant du membre 2)       | 4090                                                                              |
-| Contexte choisi (gargote, papeterie, autre) | Vente de Materiel informatique                                                    |
-| Nom du projet                               | SmartTech                                                                         |
-| Adresse du dépôt Git                      | [github.com/Honore160306/smart_tech](https://github.com/Honore160306/smart_tech)  |
+| Champ                                       | Valeur                                                                           |
+| --------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Membre 1 (user git)                         | Hernandez-JR                                                                     |
+| ETU 1 (numéro étudiant du membre 1)       | 4027                                                                             |
+| Membre 2 (user git)                         | Honore160306                                                                     |
+| ETU 2 (numéro étudiant du membre 2)       | 4090                                                                             |
+| Contexte choisi (gargote, papeterie, autre) | Vente de Materiel informatique                                                   |
+| Nom du projet                               | SmartTech                                                                        |
+| Adresse du dépôt Git                      | [github.com/Honore160306/smart_tech](https://github.com/Honore160306/smart_tech) |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -27,7 +27,7 @@
 - [X]  Les rôles et la protection des routes fonctionnent
 - [X]  Les clients : liste, détail, création, modification et suppression avec confirmation
 - [X]  La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ]  Le `README` permet de lancer le projet
+- [X]  Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
 
@@ -38,16 +38,16 @@
 
 | #  | Étape                                         | Statut   | Date de fin |
 | ---- | ------------------------------------------------ | ---------- | ------------- |
-| 1  | Produits et catégories                        | À faire | 08/12/2026  |
-| 2  | Commandes et lignes de commande                | À faire | …          |
-| 3  | Tri, recherche et filtres                      | À faire | …          |
-| 4  | Formulaires complets                           | À faire | …          |
-| 5  | Suppression logique et suppression définitive | À faire | …          |
-| 6  | Tableau de bord                                | À faire | …          |
-| 7  | Profil et paramètres                          | À faire | …          |
-| 8  | Navigation et retours à l'utilisateur         | À faire | …          |
-| 9  | Design finalisé                               | À faire | …          |
-| 10 | Jalon final et démonstration                  | À faire | …          |
+| 1  | Produits et catégories                        | Terminé | 08/12/2026  |
+| 2  | Commandes et lignes de commande                | En cours | …          |
+| 3  | Tri, recherche et filtres                      | En cours | …          |
+| 4  | Formulaires complets                           | En cours | …          |
+| 5  | Suppression logique et suppression définitive | En cours | …          |
+| 6  | Tableau de bord                                | En cours | …          |
+| 7  | Profil et paramètres                          | En cours | …          |
+| 8  | Navigation et retours à l'utilisateur         | En cours | …          |
+| 9  | Design finalisé                               | En cours | …          |
+| 10 | Jalon final et démonstration                  | En cours | …          |
 
 ---
 
@@ -259,7 +259,7 @@ Une ligne par séance de travail.
 
 | Membre           | Principales contributions |
 | ------------------ | --------------------------- |
-| Membre 1 (ETU 1) | …                        |
+| Membre 1 (ETU 1) | Etape 1                   |
 | Membre 2 (ETU 2) | …                        |
 
 ---
