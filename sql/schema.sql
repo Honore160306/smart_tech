@@ -3,7 +3,7 @@
 
 -- Rôles
 -- • Visiteur : personne non connectée.
--- • Utilisateur : Personne connectée, voir les produit et ajouter dans order.
+-- • Utilisateur : personne connectée, voir les produits et ajouter dans panier.
 -- • Gestionnaire : responsable de l'activité et la gestion.
 -- • Administrateur : responsable des comptes et des droits.
 
