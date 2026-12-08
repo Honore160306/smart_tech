@@ -21,6 +21,10 @@ function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? '
             <div class="alert alert-success">Inscription réussie</div>
           <?php endif; ?>
 
+          <?php if (!empty($globalError)): ?>
+            <div class="alert alert-danger"><?= e($globalError) ?></div>
+          <?php endif; ?>
+
           <form id="registerForm" method="post" action="/register" novalidate>
             <div id="formStatus" class="alert d-none"></div>
 
@@ -60,7 +64,7 @@ function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? '
               <div class="invalid-feedback" id="telephoneError"><?= e($errors['telephone'] ?? '') ?></div>
             </div>
 
-            <button class="btn btn-primary w-100" type="submit">S'inscrire</button>
+            <button id="submitBtn" class="btn btn-primary w-100" type="submit">S'inscrire</button>
           </form>
 
           <script src="/js/validation-ajax.js" defer></script>

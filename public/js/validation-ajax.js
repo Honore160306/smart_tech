@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!form) return;
 
   const statusBox = document.querySelector("#formStatus");
+  const submitBtn = document.querySelector("#submitBtn");
 
   const map = {
     nom: { input: "#nom", err: "#nomError" },
@@ -75,18 +76,32 @@ document.addEventListener("DOMContentLoaded", () => {
     e.preventDefault();
     clearFeedback();
 
+    // Désactive le bouton pour éviter le double envoi
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Envoi en cours...";
+    }
+
     try {
       const data = await callValidate();
       applyServerResult(data);
 
       if (data.ok) {
-        setStatus("success", "Validation OK ✅ Envoi en cours...");
+        setStatus("success", "Validation OK Envoi en cours...");
         form.submit();
       } else {
         setStatus("danger", "Veuillez corriger les erreurs.");
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "S'inscrire";
+        }
       }
     } catch (err) {
       setStatus("warning", err.message || "Une erreur est survenue.");
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "S'inscrire";
+      }
     }
   });
 

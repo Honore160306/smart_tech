@@ -5,7 +5,8 @@ class AuthController {
     Flight::render('auth/register', [
       'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],
       'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>''],
-      'success' => false
+      'success' => false,
+      'globalError' => ''
     ]);
   }
 
@@ -63,19 +64,30 @@ class AuthController {
     $res = Validator::validateRegister($input, $repo);
 
     if ($res['ok']) {
-      $svc->register($res['values'], (string)$input['password']);
-      Flight::render('auth/register', [
-        'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],
-        'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>''],
-        'success' => true
-      ]);
+      try {
+        $svc->register($res['values'], (string)$input['password']);
+        Flight::render('auth/register', [
+          'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],
+          'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>''],
+          'success' => true,
+          'globalError' => ''
+        ]);
+      } catch (Throwable $e) {
+        Flight::render('auth/register', [
+          'values' => $res['values'],
+          'errors' => $res['errors'],
+          'success' => false,
+          'globalError' => "Une erreur est survenue lors de l'inscription. Veuillez réessayer."
+        ]);
+      }
       return;
     }
 
     Flight::render('auth/register', [
       'values' => $res['values'],
       'errors' => $res['errors'],
-      'success' => false
+      'success' => false,
+      'globalError' => ''
     ]);
   }
 }

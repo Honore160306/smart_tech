@@ -1,2 +1,2 @@
 <?php
-define('DB_PATH', __DIR__ . '/../database/smart_tech.sqlite');
+define('DB_PATH', __DIR__ . '/../sql/smart_tech.db');
