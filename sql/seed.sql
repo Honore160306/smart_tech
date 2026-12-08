@@ -13,20 +13,21 @@ INSERT INTO role (id, nom) VALUES
 
 -- 2. USER
 -- Employes, gestionnaires et administrateurs
+-- Mots de passe de demo : Employe1234 / Gestion1234 / Admin1234
 
 INSERT INTO user
 (id, nom, prenom, email, mot_de_passe, telephone, adresse, id_role)
 VALUES
 (1, 'Randria', 'Honore', 'employe@gmail.com',
- '$2y$10$xECz2cj0heqxZeEBUYGlQOSVre/3OhH1B2SMJhMf66x4W3JBctj8e',
+ '$2y$10$Mp4zc7Mxw8yzt0EOXFJVau.1XdcH6T/I8Gksy2xvyfn00iP5e3zJ6',
  '0341234567', 'Antananarivo', 1),
 
 (2, 'Randria', 'Jean', 'gestionnaire@gmail.com',
- '$2y$10$Lha5rJWJtMLUFp8ziQoY/ux5leU6N614B8xQLq/IQoVs8kQ7aVIPO',
+ '$2y$10$AMzlYnhH6jnR7rgViaagwu2y0HlbF5vLBvPUDRtsPBbCU8r0XbQ7u',
  '0347654321', 'Antananarivo', 2),
 
 (3, 'Rasoa', 'Sarah', 'admin@gmail.com',
- '$2y$10$oDw6BBQI8qzfyKiY0jbB2u8kXQlRi8fx3xWXsXmBWaE6Ch8kBGUpC',
+ '$2y$10$DrgoWPka4qWFZld1WzN8U.3xoUFg6gAlCrhNhrToYq0MBvTG7/egi',
  '0327654321', 'Antananarivo', 3);
 
 -- 3. CUSTOMER

@@ -33,4 +33,11 @@ composer install
 
 ## Notes pédagogiques
 - AJAX améliore l’UX.
-- La sécurité reste côté serveur : `POST /register` **revalide toujours**.
+- La sécurité reste côté serveur : `POST /inscription` **revalide toujours**.
+
+## Comptes de démonstration
+| Rôle | E-mail | Mot de passe |
+|---|---|---|
+| UTILISATEUR | `employe@gmail.com` | `Employe1234` |
+| GESTIONNAIRE | `gestionnaire@gmail.com` | `Gestion1234` |
+| ADMINISTRATEUR | `admin@gmail.com` | `Admin1234` |

@@ -13,7 +13,6 @@ class AuthController {
     $email = trim((string)$req->data->email);
     $motDePasse = (string)$req->data->password;
 
-    // Bloque temporairement si le nombre maximal d'échecs est atteint
     $bloqueJusqua = $_SESSION['login_bloque_jusqua'] ?? 0;
     if (time() < $bloqueJusqua) {
       $reste = $bloqueJusqua - time();
@@ -28,7 +27,6 @@ class AuthController {
       $repo = new UserRepository(Flight::db());
       $utilisateur = $repo->trouverParEmail($email);
 
-      // Vérifie le mot de passe haché et renvoie un message neutre identique
       if (!$utilisateur || !password_verify($motDePasse, $utilisateur['mot_de_passe'])) {
         $_SESSION['login_echecs'] = ($_SESSION['login_echecs'] ?? 0) + 1;
         if ($_SESSION['login_echecs'] >= 5) {
@@ -42,7 +40,6 @@ class AuthController {
         return;
       }
 
-      // Réinitialise les échecs et enregistre l'utilisateur en session
       unset($_SESSION['login_echecs'], $_SESSION['login_bloque_jusqua']);
       session_regenerate_id(true);
       $_SESSION['utilisateur'] = [
@@ -56,12 +53,21 @@ class AuthController {
 
       Flight::redirect('/accueil');
     } catch (Throwable $e) {
-      // Message clair sans trace technique en cas d'erreur serveur
       Flight::render('auth/login', [
         'email' => $email,
         'erreur' => 'Une erreur est survenue. Veuillez réessayer.'
       ]);
     }
+  }
+
+  public static function deconnecter() {
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+      $params = session_get_cookie_params();
+      setcookie(session_name(), '', time() - 3600, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+    }
+    session_destroy();
+    Flight::redirect('/connexion');
   }
 
   public static function afficherInscription() {
@@ -134,7 +140,6 @@ class AuthController {
           'globalError' => ''
         ]);
       } catch (Throwable $e) {
-        // Message clair sans trace technique en cas d'erreur serveur
         Flight::render('auth/register', [
           'values' => $res['values'],
           'errors' => $res['errors'],
