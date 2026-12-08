@@ -64,6 +64,21 @@ function classeInvalide($erreurs, $champ){ return ($erreurs[$champ] ?? '') !== '
               <div class="invalid-feedback" id="telephoneError"><?= echapper($errors['telephone'] ?? '') ?></div>
             </div>
 
+            <div class="mb-3">
+              <label for="adresse" class="form-label">Adresse</label>
+              <input id="adresse" name="adresse" class="form-control <?= classeInvalide($errors,'adresse') ?>" value="<?= echapper($values['adresse'] ?? '') ?>">
+              <div class="invalid-feedback" id="adresseError"><?= echapper($errors['adresse'] ?? '') ?></div>
+            </div>
+
+            <div class="mb-3">
+              <label for="id_role" class="form-label">Rôle</label>
+              <select id="id_role" name="id_role" class="form-select <?= classeInvalide($errors,'id_role') ?>">
+                <option value="1" <?= (($values['id_role'] ?? '1') == '1') ? 'selected' : '' ?>>Utilisateur</option>
+                <option value="2" <?= (($values['id_role'] ?? '1') == '2') ? 'selected' : '' ?>>Gestionnaire</option>
+              </select>
+              <div class="invalid-feedback" id="roleError"><?= echapper($errors['id_role'] ?? '') ?></div>
+            </div>
+
             <button id="submitBtn" class="btn btn-primary w-100" type="submit">S'inscrire</button>
           </form>
 

@@ -72,8 +72,8 @@ class AuthController {
 
   public static function afficherInscription() {
     Flight::render('auth/register', [
-      'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],
-      'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>''],
+      'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>'','adresse'=>'','id_role'=>'1'],
+      'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>'','adresse'=>'','id_role'=>''],
       'success' => false,
       'globalError' => ''
     ]);
@@ -94,6 +94,8 @@ class AuthController {
         'password' => $req->data->password,
         'confirm_password' => $req->data->confirm_password,
         'telephone' => $req->data->telephone,
+        'adresse' => $req->data->adresse,
+        'id_role' => $req->data->id_role,
       ];
 
       $res = Validator::validerInscription($entrees, $repo);
@@ -126,6 +128,8 @@ class AuthController {
       'password' => $req->data->password,
       'confirm_password' => $req->data->confirm_password,
       'telephone' => $req->data->telephone,
+      'adresse' => $req->data->adresse,
+      'id_role' => $req->data->id_role,
     ];
 
     $res = Validator::validerInscription($entrees, $repo);
@@ -134,8 +138,8 @@ class AuthController {
       try {
         $svc->inscrire($res['values'], (string)$entrees['password']);
         Flight::render('auth/register', [
-          'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],
-          'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>''],
+          'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>'','adresse'=>'','id_role'=>'1'],
+          'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>'','adresse'=>'','id_role'=>''],
           'success' => true,
           'globalError' => ''
         ]);

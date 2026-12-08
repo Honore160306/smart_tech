@@ -23,13 +23,14 @@ class UserRepository {
     return $st->fetch() ?: null;
   }
 
-  public function creerUtilisateur($nom, $prenom, $email, $hash, $telephone) {
-    // Insère l'utilisateur avec le rôle UTILISATEUR (fixé côté serveur)
+  public function creerUtilisateur($nom, $prenom, $email, $hash, $telephone, $adresse, $idRole) {
+    // Sécurité : n'autorise que les rôles 1 (UTILISATEUR) ou 2 (GESTIONNAIRE)
+    $roleAutorise = in_array((int)$idRole, [1, 2], true) ? (int)$idRole : 1;
     $st = $this->pdo->prepare("
-      INSERT INTO user(nom, prenom, email, mot_de_passe, telephone, id_role)
-      VALUES(?,?,?,?,?,(SELECT id FROM role WHERE nom = 'UTILISATEUR' LIMIT 1))
+      INSERT INTO user(nom, prenom, email, mot_de_passe, telephone, adresse, id_role)
+      VALUES(?,?,?,?,?,?,?)
     ");
-    $st->execute([(string)$nom, (string)$prenom, (string)$email, (string)$hash, (string)$telephone]);
+    $st->execute([(string)$nom, (string)$prenom, (string)$email, (string)$hash, (string)$telephone, (string)$adresse, $roleAutorise]);
     return $this->pdo->lastInsertId();
   }
 }

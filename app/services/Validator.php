@@ -8,7 +8,8 @@ class Validator {
   public static function validerInscription(array $entrees, UserRepository $repo = null) {
     $erreurs = [
       'nom' => '', 'prenom' => '', 'email' => '',
-      'password' => '', 'confirm_password' => '', 'telephone' => ''
+      'password' => '', 'confirm_password' => '', 'telephone' => '',
+      'adresse' => '', 'id_role' => ''
     ];
 
     $valeurs = [
@@ -16,6 +17,8 @@ class Validator {
       'prenom' => trim((string)($entrees['prenom'] ?? '')),
       'email' => trim((string)($entrees['email'] ?? '')),
       'telephone' => self::nettoyerTelephone($entrees['telephone'] ?? ''),
+      'adresse' => trim((string)($entrees['adresse'] ?? '')),
+      'id_role' => (string)($entrees['id_role'] ?? '1'),
     ];
 
     $motDePasse = (string)($entrees['password'] ?? '');
@@ -39,6 +42,13 @@ class Validator {
     $tel = $valeurs['telephone'];
     if (strlen($tel) < 8 || strlen($tel) > 15) $erreurs['telephone'] = "Le téléphone doit contenir entre 8 et 15 chiffres.";
     elseif (!preg_match('/^[0-9]+$/', $tel)) $erreurs['telephone'] = "Le téléphone ne doit contenir que des chiffres.";
+
+    if (mb_strlen($valeurs['adresse']) < 3) $erreurs['adresse'] = "L'adresse doit contenir au moins 3 caractères.";
+
+    // N'accepte que 1 (UTILISATEUR) ou 2 (GESTIONNAIRE), jamais 3 (ADMINISTRATEUR)
+    if (!in_array($valeurs['id_role'], ['1', '2'], true)) {
+      $erreurs['id_role'] = "Rôle invalide.";
+    }
 
     if ($repo && $erreurs['email'] === '' && $repo->emailExiste($valeurs['email'])) {
       $erreurs['email'] = "Cet email est déjà utilisé.";

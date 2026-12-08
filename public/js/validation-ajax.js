@@ -12,6 +12,8 @@ document.addEventListener("DOMContentLoaded", () => {
     password: { input: "#password", err: "#passwordError" },
     confirm_password: { input: "#confirm_password", err: "#confirmPasswordError" },
     telephone: { input: "#telephone", err: "#telephoneError" },
+    adresse: { input: "#adresse", err: "#adresseError" },
+    id_role: { input: "#id_role", err: "#roleError" },
   };
 
   function afficherStatut(type, msg) {
