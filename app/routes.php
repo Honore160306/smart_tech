@@ -58,3 +58,6 @@ Flight::route('GET /commandes', ['OrderController', 'lister']);
 Flight::route('GET /commandes/nouvelle', ['OrderController', 'afficherCreation']);
 Flight::route('POST /commandes/nouvelle', ['OrderController', 'traiterCreation']);
 Flight::route('GET /commandes/@id:[0-9]+', ['OrderController', 'afficherDetail']);
+Flight::route('POST /commandes/@id:[0-9]+/lignes/ajouter', ['OrderController', 'ajouterLigne']);
+Flight::route('POST /commandes/@id:[0-9]+/lignes/@idLigne:[0-9]+/modifier', ['OrderController', 'modifierLigne']);
+Flight::route('POST /commandes/@id:[0-9]+/lignes/@idLigne:[0-9]+/supprimer', ['OrderController', 'supprimerLigne']);

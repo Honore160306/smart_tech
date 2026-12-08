@@ -108,4 +108,36 @@ class OrderRepository {
       throw $e;
     }
   }
+
+  // Ajoute une ligne en copiant le prix actuel du produit, puis recalcule le total
+  public function ajouterLigne($idOrder, $idProduct, $quantite) {
+    $stPrix = $this->pdo->prepare("SELECT prix FROM product WHERE id = ? LIMIT 1");
+    $stPrix->execute([(int)$idProduct]);
+    $prix = $stPrix->fetchColumn();
+    if ($prix === false) {
+      return false;
+    }
+
+    $st = $this->pdo->prepare("
+      INSERT INTO order_line (quantite, unit_price, id_order, id_product)
+      VALUES (?, ?, ?, ?)
+    ");
+    $st->execute([(int)$quantite, (float)$prix, (int)$idOrder, (int)$idProduct]);
+    $this->recalculerTotal($idOrder);
+    return true;
+  }
+
+  // Modifie la quantité d'une ligne de cette commande, puis recalcule le total
+  public function modifierQuantiteLigne($idOrder, $idLigne, $quantite) {
+    $st = $this->pdo->prepare("UPDATE order_line SET quantite = ? WHERE id = ? AND id_order = ?");
+    $st->execute([(int)$quantite, (int)$idLigne, (int)$idOrder]);
+    $this->recalculerTotal($idOrder);
+  }
+
+  // Supprime une ligne de cette commande, puis recalcule le total
+  public function supprimerLigne($idOrder, $idLigne) {
+    $st = $this->pdo->prepare("DELETE FROM order_line WHERE id = ? AND id_order = ?");
+    $st->execute([(int)$idLigne, (int)$idOrder]);
+    $this->recalculerTotal($idOrder);
+  }
 }

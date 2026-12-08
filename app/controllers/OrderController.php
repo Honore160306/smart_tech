@@ -40,10 +40,15 @@ class OrderController {
       return;
     }
 
+    $peutModifier = ($commande['statut'] === 'EN_ATTENTE')
+      && ($estGestionnaire || (int)$commande['id_user'] === (int)$u['id']);
+
     Flight::render('orders/show', [
       'titre' => 'Commande #' . (int)$commande['id'] . ' - SmartTech',
       'commande' => $commande,
       'lignes' => $repo->listerLignes((int)$id),
+      'produits' => $peutModifier ? $repo->listerProduits() : [],
+      'peutModifier' => $peutModifier,
       'utilisateur' => $u,
       'flash' => AuthService::recupererFlash()
     ]);
@@ -147,5 +152,84 @@ class OrderController {
         'flash' => AuthService::recupererFlash()
       ]);
     }
+  }
+
+  // Vérifie connexion, propriété de la commande et statut EN_ATTENTE
+  private static function chargerCommandeEditable($id) {
+    if (!AuthService::exigerConnexion()) {
+      return null;
+    }
+    $u = AuthService::utilisateurConnecte();
+    $repo = new OrderRepository(Flight::db());
+    $commande = $repo->trouverParId((int)$id);
+
+    if (!$commande) {
+      AuthService::rendreErreur(404, 'Commande introuvable', "Cette commande n'existe pas.");
+      return null;
+    }
+    $estGestionnaire = AuthService::aRole(['GESTIONNAIRE', 'ADMINISTRATEUR']);
+    if (!$estGestionnaire && (int)$commande['id_user'] !== (int)$u['id']) {
+      AuthService::rendreErreur(403, 'Accès refusé (403)', "Vous ne pouvez modifier que vos propres commandes.");
+      return null;
+    }
+    if ($commande['statut'] !== 'EN_ATTENTE') {
+      AuthService::definirFlash('warning', 'Seule une commande EN_ATTENTE peut être modifiée.');
+      Flight::redirect('/commandes/' . (int)$id);
+      return null;
+    }
+    return $commande;
+  }
+
+  public static function ajouterLigne($id) {
+    if (!self::chargerCommandeEditable($id)) return;
+
+    $req = Flight::request();
+    $idProduct = (int)($req->data->id_product ?? 0);
+    $quantite = (int)($req->data->quantite ?? 0);
+
+    if ($idProduct <= 0 || $quantite < 1) {
+      AuthService::definirFlash('danger', 'Choisissez un produit valide et une quantité d\'au moins 1.');
+      Flight::redirect('/commandes/' . (int)$id);
+      return;
+    }
+
+    $repo = new OrderRepository(Flight::db());
+    if ($repo->ajouterLigne((int)$id, $idProduct, $quantite)) {
+      AuthService::definirFlash('success', 'Ligne ajoutée et total recalculé.');
+    } else {
+      AuthService::definirFlash('danger', 'Produit introuvable.');
+    }
+    Flight::redirect('/commandes/' . (int)$id);
+  }
+
+  public static function modifierLigne($id, $idLigne) {
+    if (!self::chargerCommandeEditable($id)) return;
+
+    $quantite = (int)(Flight::request()->data->quantite ?? 0);
+    if ($quantite < 1) {
+      AuthService::definirFlash('danger', 'La quantité doit être au moins 1.');
+      Flight::redirect('/commandes/' . (int)$id);
+      return;
+    }
+
+    $repo = new OrderRepository(Flight::db());
+    $repo->modifierQuantiteLigne((int)$id, (int)$idLigne, $quantite);
+    AuthService::definirFlash('success', 'Quantité modifiée et total recalculé.');
+    Flight::redirect('/commandes/' . (int)$id);
+  }
+
+  public static function supprimerLigne($id, $idLigne) {
+    if (!self::chargerCommandeEditable($id)) return;
+
+    $repo = new OrderRepository(Flight::db());
+    if (count($repo->listerLignes((int)$id)) <= 1) {
+      AuthService::definirFlash('warning', 'Une commande doit garder au moins une ligne.');
+      Flight::redirect('/commandes/' . (int)$id);
+      return;
+    }
+
+    $repo->supprimerLigne((int)$id, (int)$idLigne);
+    AuthService::definirFlash('success', 'Ligne supprimée et total recalculé.');
+    Flight::redirect('/commandes/' . (int)$id);
   }
 }
