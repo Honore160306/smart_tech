@@ -109,7 +109,6 @@ class OrderRepository {
     }
   }
 
-  // Ajoute une ligne en copiant le prix actuel du produit, puis recalcule le total
   public function ajouterLigne($idOrder, $idProduct, $quantite) {
     $stPrix = $this->pdo->prepare("SELECT prix FROM product WHERE id = ? LIMIT 1");
     $stPrix->execute([(int)$idProduct]);
@@ -127,17 +126,20 @@ class OrderRepository {
     return true;
   }
 
-  // Modifie la quantité d'une ligne de cette commande, puis recalcule le total
   public function modifierQuantiteLigne($idOrder, $idLigne, $quantite) {
     $st = $this->pdo->prepare("UPDATE order_line SET quantite = ? WHERE id = ? AND id_order = ?");
     $st->execute([(int)$quantite, (int)$idLigne, (int)$idOrder]);
     $this->recalculerTotal($idOrder);
   }
 
-  // Supprime une ligne de cette commande, puis recalcule le total
   public function supprimerLigne($idOrder, $idLigne) {
     $st = $this->pdo->prepare("DELETE FROM order_line WHERE id = ? AND id_order = ?");
     $st->execute([(int)$idLigne, (int)$idOrder]);
     $this->recalculerTotal($idOrder);
+  }
+
+  public function changerStatut($idOrder, $statut) {
+    $st = $this->pdo->prepare("UPDATE orders SET statut = ? WHERE id = ?");
+    $st->execute([(string)$statut, (int)$idOrder]);
   }
 }

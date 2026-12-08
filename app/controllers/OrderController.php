@@ -40,8 +40,9 @@ class OrderController {
       return;
     }
 
-    $peutModifier = ($commande['statut'] === 'EN_ATTENTE')
-      && ($estGestionnaire || (int)$commande['id_user'] === (int)$u['id']);
+    $estProprietaire = ((int)$commande['id_user'] === (int)$u['id']);
+    $peutModifier = ($commande['statut'] === 'EN_ATTENTE') && ($estGestionnaire || $estProprietaire);
+    $peutChangerStatut = ($estGestionnaire || $estProprietaire);
 
     Flight::render('orders/show', [
       'titre' => 'Commande #' . (int)$commande['id'] . ' - SmartTech',
@@ -49,6 +50,8 @@ class OrderController {
       'lignes' => $repo->listerLignes((int)$id),
       'produits' => $peutModifier ? $repo->listerProduits() : [],
       'peutModifier' => $peutModifier,
+      'peutChangerStatut' => $peutChangerStatut,
+      'peutAnnuler' => $estGestionnaire,
       'utilisateur' => $u,
       'flash' => AuthService::recupererFlash()
     ]);
@@ -154,7 +157,6 @@ class OrderController {
     }
   }
 
-  // Vérifie connexion, propriété de la commande et statut EN_ATTENTE
   private static function chargerCommandeEditable($id) {
     if (!AuthService::exigerConnexion()) {
       return null;
@@ -230,6 +232,51 @@ class OrderController {
 
     $repo->supprimerLigne((int)$id, (int)$idLigne);
     AuthService::definirFlash('success', 'Ligne supprimée et total recalculé.');
+    Flight::redirect('/commandes/' . (int)$id);
+  }
+
+  public static function changerStatut($id) {
+    if (!AuthService::exigerConnexion()) {
+      return;
+    }
+
+    $nouveauStatut = (string)(Flight::request()->data->statut ?? '');
+    $u = AuthService::utilisateurConnecte();
+    $repo = new OrderRepository(Flight::db());
+    $commande = $repo->trouverParId((int)$id);
+
+    if (!$commande) {
+      AuthService::rendreErreur(404, 'Commande introuvable', "Cette commande n'existe pas.");
+      return;
+    }
+
+    if ($nouveauStatut === 'ANNULEE') {
+      if (!AuthService::exigerRole(['GESTIONNAIRE', 'ADMINISTRATEUR'], "Accès refusé : seul un gestionnaire peut annuler une commande.")) {
+        return;
+      }
+    } else {
+      $estGestionnaire = AuthService::aRole(['GESTIONNAIRE', 'ADMINISTRATEUR']);
+      if (!$estGestionnaire && (int)$commande['id_user'] !== (int)$u['id']) {
+        AuthService::rendreErreur(403, 'Accès refusé (403)', "Vous ne pouvez modifier que vos propres commandes.");
+        return;
+      }
+    }
+
+    $transitions = [
+      'EN_ATTENTE' => ['VALIDEE', 'ANNULEE'],
+      'VALIDEE'    => ['LIVREE', 'ANNULEE'],
+      'LIVREE'     => [],
+      'ANNULEE'    => [],
+    ];
+    $statutActuel = $commande['statut'];
+    if (!in_array($nouveauStatut, $transitions[$statutActuel] ?? [], true)) {
+      AuthService::definirFlash('danger', "Changement de statut impossible ($statutActuel → $nouveauStatut).");
+      Flight::redirect('/commandes/' . (int)$id);
+      return;
+    }
+
+    $repo->changerStatut((int)$id, $nouveauStatut);
+    AuthService::definirFlash('success', "Statut mis à jour : $nouveauStatut.");
     Flight::redirect('/commandes/' . (int)$id);
   }
 }

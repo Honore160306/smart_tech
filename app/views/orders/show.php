@@ -3,6 +3,14 @@ $commande = $commande ?? [];
 $lignes = $lignes ?? [];
 $produits = $produits ?? [];
 $peutModifier = $peutModifier ?? false;
+$peutChangerStatut = $peutChangerStatut ?? false;
+$peutAnnuler = $peutAnnuler ?? false;
+$badgesStatut = [
+  'EN_ATTENTE' => 'bg-warning text-dark',
+  'VALIDEE' => 'bg-primary',
+  'LIVREE' => 'bg-success',
+  'ANNULEE' => 'bg-danger',
+];
 require __DIR__ . '/../partials/header.php';
 ?>
 
@@ -16,7 +24,35 @@ require __DIR__ . '/../partials/header.php';
     <p class="mb-1"><strong>Client :</strong> <?= echapper($commande['client_prenom'] . ' ' . $commande['client_nom']) ?> (<?= echapper($commande['client_tel'] ?? '') ?>)</p>
     <p class="mb-1"><strong>Créée par :</strong> <?= echapper($commande['user_prenom'] . ' ' . $commande['user_nom']) ?></p>
     <p class="mb-1"><strong>Date :</strong> <?= echapper($commande['date_commande']) ?></p>
-    <p class="mb-0"><strong>Statut :</strong> <span class="badge bg-secondary"><?= echapper($commande['statut']) ?></span></p>
+    <p class="mb-0">
+      <strong>Statut :</strong>
+      <span class="badge <?= $badgesStatut[$commande['statut']] ?? 'bg-secondary' ?>"><?= echapper($commande['statut']) ?></span>
+    </p>
+
+    <?php if ($peutChangerStatut || $peutAnnuler): ?>
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <?php if ($commande['statut'] === 'EN_ATTENTE' && $peutChangerStatut): ?>
+          <form method="post" action="/commandes/<?= (int)$commande['id'] ?>/statut" class="m-0">
+            <input type="hidden" name="statut" value="VALIDEE">
+            <button type="submit" class="btn btn-sm btn-primary">Valider la commande</button>
+          </form>
+        <?php endif; ?>
+
+        <?php if ($commande['statut'] === 'VALIDEE' && $peutChangerStatut): ?>
+          <form method="post" action="/commandes/<?= (int)$commande['id'] ?>/statut" class="m-0">
+            <input type="hidden" name="statut" value="LIVREE">
+            <button type="submit" class="btn btn-sm btn-success">Marquer livrée</button>
+          </form>
+        <?php endif; ?>
+
+        <?php if (in_array($commande['statut'], ['EN_ATTENTE', 'VALIDEE'], true) && $peutAnnuler): ?>
+          <form method="post" action="/commandes/<?= (int)$commande['id'] ?>/statut" class="m-0" onsubmit="return confirm('Confirmer l\'annulation de cette commande ?');">
+            <input type="hidden" name="statut" value="ANNULEE">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Annuler la commande</button>
+          </form>
+        <?php endif; ?>
+      </div>
+    <?php endif; ?>
   </div>
 </div>
 
