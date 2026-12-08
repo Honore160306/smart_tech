@@ -13,7 +13,7 @@
 | Membre 2 (nom, prénom)                     | Honore160306                                                                     |
 | ETU 2 (numéro étudiant du membre 2)       | 4090                                                                             |
 | Contexte choisi (gargote, papeterie, autre) | Vente de Materiel informatique                                                   |
-| Nom du projet                               | SmartMada                                                                        |
+| Nom du projet                               | SmartTech                                                                        |
 | Adresse du dépôt Git                      | [github.com/Honore160306/smart_tech](https://github.com/Honore160306/smart_tech) |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
@@ -83,9 +83,9 @@
 **Droits par rôle :**
 
 
-| Action | Visiteur                   | Utilisateur                                                      | Gestionnaire                                 | Administrateur                           |
-| -------- | ---------------------------- | ------------------------------------------------------------------ | ---------------------------------------------- | ------------------------------------------ |
-| …     | `personne non connectée.` | `personne connectée, voir les produits et ajouter dans panier.` | `responsable de l'activité et la gestion.`  | `responsable des comptes et des droits.` |
+| Action | Visiteur                   | Utilisateur                                                      | Gestionnaire                                | Administrateur                           |
+| -------- | ---------------------------- | ------------------------------------------------------------------ | --------------------------------------------- | ------------------------------------------ |
+| …     | `personne non connectée.` | `personne connectée, voir les produits et ajouter dans panier.` | `responsable de l'activité et la gestion.` | `responsable des comptes et des droits.` |
 
 **Pistes de recherche traitées :**
 
