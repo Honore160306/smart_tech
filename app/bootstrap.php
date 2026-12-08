@@ -1,15 +1,22 @@
 <?php
 require_once __DIR__ . '/config.php';
 
-Flight::register('db', 'PDO', array(
-    "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET,
-    DB_USER,
-    DB_PASS,
+Flight::register(
+    'db',
+    'PDO',
     array(
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-    )
-));
+        'sqlite:' . DB_PATH,
+        null,
+        null,
+        array(
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+        )
+    ),
+    function (PDO $db) {
+        $db->exec('PRAGMA foreign_keys = ON;');
+    }
+);
 
 Flight::set('flight.views.path', __DIR__ . '/views');
 

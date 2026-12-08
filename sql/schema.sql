@@ -7,7 +7,7 @@
 -- • Gestionnaire : responsable de l'activité et la gestion.
 -- • Administrateur : responsable des comptes et des droits.
 
--- SMART MADA
+-- SMART Tech 
 -- Vente de materiel informatique
 
 PRAGMA foreign_keys = ON;
