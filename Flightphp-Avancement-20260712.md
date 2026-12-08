@@ -135,13 +135,13 @@
 ## Étape 7 : Authentification et rôles
 
 
-| Fonction                              | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| --------------------------------------- | ------ | ------ | ------------------------------------------ |
-| Inscription                           | [ ]  | …   | …                                       |
-| Connexion avec mot de passe haché    | [ ]  | …   | …                                       |
-| Déconnexion                          | [ ]  | …   | …                                       |
-| Protection des pages selon le rôle   | [ ]  | …   | …                                       |
-| Contrôle des droits sur chaque route | [ ]  | …   | …                                       |
+| Fonction                              | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| --------------------------------------- | ------ | ------------ | ------------------------------------------ |
+| Inscription                           | [x]  | 08/12/2026 | 4027                                     |
+| Connexion avec mot de passe haché    | [x]  | 08/12/2026 | 4027                                     |
+| Déconnexion                          | [x]  | 08/12/2026 | 4027                                     |
+| Protection des pages selon le rôle   | [x]  | 08/12/2026 | 4027                                     |
+| Contrôle des droits sur chaque route | [x]  | 08/12/2026 | 4027                                     |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
@@ -152,9 +152,9 @@
 ## Étape 8 : Maquettes et retours visuels
 
 - [ ]  Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ]  Messages de succès et d'erreur présents
+- [X]  Messages de succès et d'erreur présents
 - [ ]  État « liste vide » présent
-- [ ]  Indicateur de chargement ou retour après une action
+- [X]  Indicateur de chargement ou retour après une action
 
 **Décisions de design prises (couleurs, polices, composants) :** …
 
@@ -162,7 +162,7 @@
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ]  Dépôt Git propre, avec un historique de commits lisible
+- [X]  Dépôt Git propre, avec un historique de commits lisible
 - [ ]  `README` expliquant comment installer et lancer le projet
 - [X]  Base SQLite créée par script
 - [ ]  Liste des clients affichée depuis la base
@@ -176,19 +176,19 @@
 Une ligne par séance de travail.
 
 
-| Date | Durée | Réalisé | Reste à faire | Blocages |
-| ------ | -------- | ----------- | ---------------- | ---------- |
-| …   | …     | …        | …             | …       |
+| Date       | Durée | Réalisé | Reste à faire | Blocages |
+| ------------ | -------- | ----------- | ---------------- | ---------- |
+| 07/12/2026 | 1 j    | …        | …             | …       |
 
 ---
 
 ## Répartition globale du travail
 
 
-| Membre   | Principales contributions |
-| ---------- | --------------------------- |
-| Membre 1 | …                        |
-| Membre 2 | …                        |
+| Membre   | Principales contributions  |
+| ---------- | ---------------------------- |
+| Membre 1 | Authentification et rôles |
+| Membre 2 | …                         |
 
 ---
 

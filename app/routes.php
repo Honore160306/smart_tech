@@ -1,10 +1,19 @@
 <?php
 require_once __DIR__ . '/controllers/AuthController.php';
+require_once __DIR__ . '/controllers/ProductController.php';
+require_once __DIR__ . '/controllers/CategoryController.php';
+require_once __DIR__ . '/services/AuthService.php';
 require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/services/UserService.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
+require_once __DIR__ . '/repositories/CategoryRepository.php';
+require_once __DIR__ . '/repositories/ProductRepository.php';
 
 Flight::route('GET /', function () {
+  if (AuthService::estConnecte()) {
+    Flight::redirect('/accueil');
+    return;
+  }
   Flight::redirect('/connexion');
 });
 
@@ -17,12 +26,27 @@ Flight::route('POST /inscription', ['AuthController', 'traiterInscription']);
 Flight::route('POST /api/valider/inscription', ['AuthController', 'validerInscriptionAjax']);
 
 Flight::route('GET /accueil', function () {
-  if (empty($_SESSION['utilisateur'])) {
-    Flight::redirect('/connexion');
+  if (!AuthService::exigerConnexion()) {
     return;
   }
-  $u = $_SESSION['utilisateur'];
-  echo '<h1>Bienvenue ' . htmlspecialchars($u['prenom'] . ' ' . $u['nom'], ENT_QUOTES, 'UTF-8') . '</h1>';
-  echo '<p>Rôle : ' . htmlspecialchars($u['role'], ENT_QUOTES, 'UTF-8') . '</p>';
-  echo '<form method="post" action="/deconnexion"><button type="submit">Se déconnecter</button></form>';
+  Flight::render('home/index', [
+    'titre' => 'Accueil - SmartTech',
+    'utilisateur' => AuthService::utilisateurConnecte(),
+    'peutEditer' => AuthService::peutGererProduits(),
+    'flash' => AuthService::recupererFlash()
+  ]);
 });
+
+// Produits (lecture : utilisateur connecté ; écriture : gestionnaire / administrateur)
+Flight::route('GET /produits', ['ProductController', 'lister']);
+Flight::route('GET /produits/nouveau', ['ProductController', 'afficherCreation']);
+Flight::route('POST /produits/nouveau', ['ProductController', 'traiterCreation']);
+Flight::route('GET /produits/@id:[0-9]+', ['ProductController', 'afficherDetail']);
+Flight::route('GET /produits/@id:[0-9]+/modifier', ['ProductController', 'afficherModification']);
+Flight::route('POST /produits/@id:[0-9]+/modifier', ['ProductController', 'traiterModification']);
+
+// Catégories
+Flight::route('GET /categories', ['CategoryController', 'lister']);
+Flight::route('POST /categories/nouveau', ['CategoryController', 'traiterCreation']);
+Flight::route('GET /categories/@id:[0-9]+/modifier', ['CategoryController', 'afficherModification']);
+Flight::route('POST /categories/@id:[0-9]+/modifier', ['CategoryController', 'traiterModification']);

@@ -1,0 +1,260 @@
+<?php
+class ProductController {
+
+  public static function lister() {
+    if (!AuthService::exigerConnexion()) {
+      return;
+    }
+
+    $pdo = Flight::db();
+    $prodRepo = new ProductRepository($pdo);
+    $catRepo = new CategoryRepository($pdo);
+
+    $req = Flight::request();
+    $catParam = $req->query->categorie ?? null;
+    $categorieActive = ($catParam !== null && ctype_digit((string)$catParam) && (int)$catParam > 0)
+      ? (int)$catParam
+      : null;
+
+    $produits = $prodRepo->listerTous($categorieActive);
+    $categories = $catRepo->listerToutes();
+
+    Flight::render('products/index', [
+      'titre' => 'Produits - SmartTech',
+      'produits' => $produits,
+      'categories' => $categories,
+      'categorieActive' => $categorieActive,
+      'peutEditer' => AuthService::peutGererProduits(),
+      'flash' => AuthService::recupererFlash(),
+      'utilisateur' => AuthService::utilisateurConnecte()
+    ]);
+  }
+
+  public static function afficherDetail($id) {
+    if (!AuthService::exigerConnexion()) {
+      return;
+    }
+
+    $pdo = Flight::db();
+    $prodRepo = new ProductRepository($pdo);
+    $produit = $prodRepo->trouverParId((int)$id);
+
+    if (!$produit) {
+      AuthService::rendreErreur(404, 'Produit introuvable', "Le produit demandé n'existe pas ou n'est plus disponible.");
+      return;
+    }
+
+    Flight::render('products/show', [
+      'titre' => $produit['nom'] . ' - SmartTech',
+      'produit' => $produit,
+      'peutEditer' => AuthService::peutGererProduits(),
+      'flash' => AuthService::recupererFlash(),
+      'utilisateur' => AuthService::utilisateurConnecte()
+    ]);
+  }
+
+  public static function afficherCreation() {
+    if (!AuthService::exigerRole(['GESTIONNAIRE', 'ADMINISTRATEUR'], "Accès refusé : seul un gestionnaire peut créer un produit.")) {
+      return;
+    }
+
+    $catRepo = new CategoryRepository(Flight::db());
+    $categories = $catRepo->listerToutes();
+
+    Flight::render('products/form', [
+      'titre' => 'Nouveau produit - SmartTech',
+      'mode' => 'creation',
+      'produitId' => null,
+      'categories' => $categories,
+      'values' => [
+        'nom' => '',
+        'marque' => '',
+        'description' => '',
+        'prix' => '',
+        'stock' => '0',
+        'id_category' => '',
+        'image' => ''
+      ],
+      'errors' => [
+        'nom' => '',
+        'marque' => '',
+        'description' => '',
+        'prix' => '',
+        'stock' => '',
+        'id_category' => '',
+        'image' => ''
+      ],
+      'globalError' => '',
+      'utilisateur' => AuthService::utilisateurConnecte()
+    ]);
+  }
+
+  public static function traiterCreation() {
+    if (!AuthService::exigerRole(['GESTIONNAIRE', 'ADMINISTRATEUR'], "Accès refusé : seul un gestionnaire peut créer un produit.")) {
+      return;
+    }
+
+    $pdo = Flight::db();
+    $prodRepo = new ProductRepository($pdo);
+    $catRepo = new CategoryRepository($pdo);
+    $req = Flight::request();
+
+    $entrees = [
+      'nom' => $req->data->nom,
+      'marque' => $req->data->marque,
+      'description' => $req->data->description,
+      'prix' => $req->data->prix,
+      'stock' => $req->data->stock,
+      'id_category' => $req->data->id_category,
+      'image' => $req->data->image
+    ];
+
+    $res = Validator::validerProduit($entrees, $catRepo);
+
+    if ($res['ok']) {
+      try {
+        $nouvelId = $prodRepo->creer($res['data']);
+        AuthService::definirFlash('success', 'Produit créé avec succès.');
+        Flight::redirect('/produits/' . $nouvelId);
+        return;
+      } catch (Throwable $e) {
+        AuthService::definirStatut(500);
+        $categories = $catRepo->listerToutes();
+        Flight::render('products/form', [
+          'titre' => 'Nouveau produit - SmartTech',
+          'mode' => 'creation',
+          'produitId' => null,
+          'categories' => $categories,
+          'values' => $res['values'],
+          'errors' => $res['errors'],
+          'globalError' => "Une erreur est survenue lors de l'enregistrement du produit.",
+          'utilisateur' => AuthService::utilisateurConnecte()
+        ]);
+        return;
+      }
+    }
+
+    AuthService::definirStatut(422);
+    $categories = $catRepo->listerToutes();
+    Flight::render('products/form', [
+      'titre' => 'Nouveau produit - SmartTech',
+      'mode' => 'creation',
+      'produitId' => null,
+      'categories' => $categories,
+      'values' => $res['values'],
+      'errors' => $res['errors'],
+      'globalError' => 'Veuillez corriger les erreurs dans le formulaire.',
+      'utilisateur' => AuthService::utilisateurConnecte()
+    ]);
+  }
+
+  public static function afficherModification($id) {
+    if (!AuthService::exigerRole(['GESTIONNAIRE', 'ADMINISTRATEUR'], "Accès refusé : seul un gestionnaire peut modifier un produit.")) {
+      return;
+    }
+
+    $pdo = Flight::db();
+    $prodRepo = new ProductRepository($pdo);
+    $catRepo = new CategoryRepository($pdo);
+
+    $produit = $prodRepo->trouverParId((int)$id);
+    if (!$produit) {
+      AuthService::rendreErreur(404, 'Produit introuvable', "Le produit demandé n'existe pas.");
+      return;
+    }
+
+    $categories = $catRepo->listerToutes();
+
+    Flight::render('products/form', [
+      'titre' => 'Modifier ' . $produit['nom'] . ' - SmartTech',
+      'mode' => 'modification',
+      'produitId' => (int)$produit['id'],
+      'categories' => $categories,
+      'values' => [
+        'nom' => (string)$produit['nom'],
+        'marque' => (string)($produit['marque'] ?? ''),
+        'description' => (string)($produit['description'] ?? ''),
+        'prix' => (string)$produit['prix'],
+        'stock' => (string)$produit['stock'],
+        'id_category' => (string)$produit['id_category'],
+        'image' => (string)($produit['image'] ?? '')
+      ],
+      'errors' => [
+        'nom' => '',
+        'marque' => '',
+        'description' => '',
+        'prix' => '',
+        'stock' => '',
+        'id_category' => '',
+        'image' => ''
+      ],
+      'globalError' => '',
+      'utilisateur' => AuthService::utilisateurConnecte()
+    ]);
+  }
+
+  public static function traiterModification($id) {
+    if (!AuthService::exigerRole(['GESTIONNAIRE', 'ADMINISTRATEUR'], "Accès refusé : seul un gestionnaire peut modifier un produit.")) {
+      return;
+    }
+
+    $pdo = Flight::db();
+    $prodRepo = new ProductRepository($pdo);
+    $catRepo = new CategoryRepository($pdo);
+
+    $produit = $prodRepo->trouverParId((int)$id);
+    if (!$produit) {
+      AuthService::rendreErreur(404, 'Produit introuvable', "Le produit demandé n'existe pas.");
+      return;
+    }
+
+    $req = Flight::request();
+    $entrees = [
+      'nom' => $req->data->nom,
+      'marque' => $req->data->marque,
+      'description' => $req->data->description,
+      'prix' => $req->data->prix,
+      'stock' => $req->data->stock,
+      'id_category' => $req->data->id_category,
+      'image' => $req->data->image
+    ];
+
+    $res = Validator::validerProduit($entrees, $catRepo);
+
+    if ($res['ok']) {
+      try {
+        $prodRepo->modifier((int)$id, $res['data']);
+        AuthService::definirFlash('success', 'Produit modifié avec succès.');
+        Flight::redirect('/produits/' . (int)$id);
+        return;
+      } catch (Throwable $e) {
+        AuthService::definirStatut(500);
+        $categories = $catRepo->listerToutes();
+        Flight::render('products/form', [
+          'titre' => 'Modifier ' . $produit['nom'] . ' - SmartTech',
+          'mode' => 'modification',
+          'produitId' => (int)$id,
+          'categories' => $categories,
+          'values' => $res['values'],
+          'errors' => $res['errors'],
+          'globalError' => "Une erreur est survenue lors de la modification du produit.",
+          'utilisateur' => AuthService::utilisateurConnecte()
+        ]);
+        return;
+      }
+    }
+
+    AuthService::definirStatut(422);
+    $categories = $catRepo->listerToutes();
+    Flight::render('products/form', [
+      'titre' => 'Modifier ' . $produit['nom'] . ' - SmartTech',
+      'mode' => 'modification',
+      'produitId' => (int)$id,
+      'categories' => $categories,
+      'values' => $res['values'],
+      'errors' => $res['errors'],
+      'globalError' => 'Veuillez corriger les erreurs dans le formulaire.',
+      'utilisateur' => AuthService::utilisateurConnecte()
+    ]);
+  }
+}

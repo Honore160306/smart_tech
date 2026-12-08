@@ -1,0 +1,60 @@
+<?php
+if (!function_exists('echapper')) {
+  function echapper($valeur) {
+    return htmlspecialchars((string)($valeur ?? ''), ENT_QUOTES, 'UTF-8');
+  }
+}
+if (!function_exists('classeInvalide')) {
+  function classeInvalide($erreurs, $champ) {
+    return (($erreurs[$champ] ?? '') !== '') ? 'is-invalid' : '';
+  }
+}
+if (!function_exists('formaterPrix')) {
+  function formaterPrix($prix) {
+    $num = (float)$prix;
+    $decimales = (floor($num) == $num) ? 0 : 2;
+    return number_format($num, $decimales, ',', ' ') . ' Ar';
+  }
+}
+$uriActuelle = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$uHeader = $utilisateur ?? ($_SESSION['utilisateur'] ?? null);
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><?= echapper($titre ?? 'SmartTech') ?></title>
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="/accueil">SmartTech</a>
+    <div class="navbar-nav me-auto">
+      <a class="nav-link <?= ($uriActuelle === '/accueil') ? 'active' : '' ?>" href="/accueil">Accueil</a>
+      <a class="nav-link <?= (strpos($uriActuelle, '/produits') === 0) ? 'active' : '' ?>" href="/produits">Produits</a>
+      <a class="nav-link <?= (strpos($uriActuelle, '/categories') === 0) ? 'active' : '' ?>" href="/categories">Catégories</a>
+    </div>
+    <?php if ($uHeader): ?>
+      <div class="d-flex align-items-center gap-3 text-light">
+        <span class="small">
+          <?= echapper(($uHeader['prenom'] ?? '') . ' ' . ($uHeader['nom'] ?? '')) ?>
+          <span class="badge bg-secondary ms-1"><?= echapper($uHeader['role'] ?? '') ?></span>
+        </span>
+        <form method="post" action="/deconnexion" class="m-0">
+          <button type="submit" class="btn btn-outline-light btn-sm">Déconnexion</button>
+        </form>
+      </div>
+    <?php endif; ?>
+  </div>
+</nav>
+
+<main class="container py-4">
+  <?php if (!empty($flash) && is_array($flash)): ?>
+    <?php foreach ($flash as $type => $msg): ?>
+      <div class="alert alert-<?= echapper($type) ?>" role="alert">
+        <?= echapper($msg) ?>
+      </div>
+    <?php endforeach; ?>
+  <?php endif; ?>
