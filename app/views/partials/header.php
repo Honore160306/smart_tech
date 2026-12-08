@@ -35,6 +35,7 @@ $uHeader = $utilisateur ?? ($_SESSION['utilisateur'] ?? null);
       <a class="nav-link <?= ($uriActuelle === '/accueil') ? 'active' : '' ?>" href="/accueil">Accueil</a>
       <a class="nav-link <?= (strpos($uriActuelle, '/produits') === 0) ? 'active' : '' ?>" href="/produits">Produits</a>
       <a class="nav-link <?= (strpos($uriActuelle, '/categories') === 0) ? 'active' : '' ?>" href="/categories">Catégories</a>
+      <a class="nav-link <?= (strpos($uriActuelle, '/commandes') === 0) ? 'active' : '' ?>" href="/commandes">Commandes</a>
     </div>
     <?php if ($uHeader): ?>
       <div class="d-flex align-items-center gap-3 text-light">

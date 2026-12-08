@@ -128,39 +128,39 @@ VALUES
 -- Commandes des clients saisies par les employes
 
 INSERT INTO orders
-(id, statut, id_customer, id_user)
+(id, statut, total, id_customer, id_user)
 VALUES
-(1, 'LIVREE', 1, 1),
-(2, 'EN_ATTENTE', 2, 1),
-(3, 'VALIDEE', 3, 2),
-(4, 'ANNULEE', 4, 2),
-(5, 'EN_ATTENTE', 5, 1);
+(1, 'LIVREE', 3185000, 1, 1),
+(2, 'EN_ATTENTE', 2700000, 2, 1),
+(3, 'VALIDEE', 4150000, 3, 2),
+(4, 'ANNULEE', 220000, 4, 2),
+(5, 'EN_ATTENTE', 1690000, 5, 1);
 
 -- 7. ORDER_LINE
 -- Details des commandes
 
 INSERT INTO order_line
-(quantite, id_order, id_product)
+(quantite, unit_price, id_order, id_product)
 VALUES
 -- Commande 1 : Jean Rakoto
-(1, 1, 1),
-(2, 1, 11),
-(1, 1, 14),
+(1, 2800000, 1, 1),
+(2, 180000, 1, 11),
+(1, 25000, 1, 14),
 
 -- Commande 2 : Marie Rabe
-(1, 2, 5),
-(2, 2, 7),
+(1, 2200000, 2, 5),
+(2, 250000, 2, 7),
 
 -- Commande 3 : Paul Andria
-(1, 3, 2),
-(1, 3, 9),
+(1, 3500000, 3, 2),
+(1, 650000, 3, 9),
 
 -- Commande 4 : Mickael Razanakoto
-(1, 4, 12),
+(1, 220000, 4, 12),
 
 -- Commande 5 : Sophie Rasoanaivo
-(1, 5, 3),
-(2, 5, 10);
+(1, 850000, 5, 3),
+(2, 420000, 5, 10);
 
 -- 8. AUDIT_LOG
 -- Journal des actions

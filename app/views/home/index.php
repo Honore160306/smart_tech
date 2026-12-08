@@ -15,7 +15,7 @@
 </div>
 
 <div class="row g-3">
-  <div class="col-md-6">
+  <div class="col-md-4">
     <div class="card h-100 shadow-sm">
       <div class="card-body d-flex flex-column">
         <h2 class="h5">Catalogue des produits</h2>
@@ -29,13 +29,25 @@
       </div>
     </div>
   </div>
-  <div class="col-md-6">
+  <div class="col-md-4">
     <div class="card h-100 shadow-sm">
       <div class="card-body d-flex flex-column">
         <h2 class="h5">Catégories</h2>
         <p class="text-muted flex-grow-1">Consulter les catégories de matériel informatique et le nombre de produits associés.</p>
         <div>
           <a href="/categories" class="btn btn-outline-secondary">Voir les catégories</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body d-flex flex-column">
+        <h2 class="h5">Commandes</h2>
+        <p class="text-muted flex-grow-1">Consulter les commandes clients, leurs lignes et leur montant total.</p>
+        <div class="d-flex gap-2">
+          <a href="/commandes" class="btn btn-outline-primary">Voir les commandes</a>
+          <a href="/commandes/nouvelle" class="btn btn-primary">Nouvelle commande</a>
         </div>
       </div>
     </div>

@@ -2,12 +2,14 @@
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/CategoryController.php';
+require_once __DIR__ . '/controllers/OrderController.php';
 require_once __DIR__ . '/services/AuthService.php';
 require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/services/UserService.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
 require_once __DIR__ . '/repositories/CategoryRepository.php';
 require_once __DIR__ . '/repositories/ProductRepository.php';
+require_once __DIR__ . '/repositories/OrderRepository.php';
 
 Flight::route('GET /', function () {
   if (AuthService::estConnecte()) {
@@ -50,3 +52,9 @@ Flight::route('GET /categories', ['CategoryController', 'lister']);
 Flight::route('POST /categories/nouveau', ['CategoryController', 'traiterCreation']);
 Flight::route('GET /categories/@id:[0-9]+/modifier', ['CategoryController', 'afficherModification']);
 Flight::route('POST /categories/@id:[0-9]+/modifier', ['CategoryController', 'traiterModification']);
+
+// Commandes
+Flight::route('GET /commandes', ['OrderController', 'lister']);
+Flight::route('GET /commandes/nouvelle', ['OrderController', 'afficherCreation']);
+Flight::route('POST /commandes/nouvelle', ['OrderController', 'traiterCreation']);
+Flight::route('GET /commandes/@id:[0-9]+', ['OrderController', 'afficherDetail']);

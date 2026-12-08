@@ -85,6 +85,7 @@ CREATE TABLE orders (
             'ANNULEE',
             'LIVREE'
         )),
+    total NUMERIC NOT NULL DEFAULT 0 CHECK (total >= 0),
     id_customer INTEGER NOT NULL,
     id_user INTEGER NOT NULL,
     FOREIGN KEY (id_customer) REFERENCES customer(id),
@@ -97,6 +98,7 @@ CREATE TABLE orders (
 CREATE TABLE order_line (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     quantite INTEGER NOT NULL CHECK (quantite > 0),
+    unit_price NUMERIC NOT NULL DEFAULT 0 CHECK (unit_price >= 0),
     id_order INTEGER NOT NULL,
     id_product INTEGER NOT NULL,
     FOREIGN KEY (id_order) REFERENCES orders(id),
