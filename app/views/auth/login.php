@@ -1,0 +1,46 @@
+<?php
+function echapper($valeur){ return htmlspecialchars($valeur ?? '', ENT_QUOTES, 'UTF-8'); }
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Connexion</title>
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+      <div class="card">
+        <div class="card-header text-center"><h4>Connexion</h4></div>
+        <div class="card-body">
+
+          <?php if (!empty($erreur)): ?>
+            <div class="alert alert-danger"><?= echapper($erreur) ?></div>
+          <?php endif; ?>
+
+          <form method="post" action="/connexion" onsubmit="const b=this.querySelector('button[type=submit]'); b.disabled=true; b.textContent='Connexion...';">
+            <div class="mb-3">
+              <label for="email" class="form-label">E-mail</label>
+              <input id="email" name="email" type="email" class="form-control" value="<?= echapper($email ?? '') ?>" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="password" class="form-label">Mot de passe</label>
+              <input id="password" name="password" type="password" class="form-control" required>
+            </div>
+
+            <button class="btn btn-primary w-100" type="submit">Se connecter</button>
+          </form>
+
+          <p class="text-center mt-3 mb-0">
+            <a href="/inscription">Pas encore de compte ? S'inscrire</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

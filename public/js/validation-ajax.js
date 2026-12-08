@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
     telephone: { input: "#telephone", err: "#telephoneError" },
   };
 
-  function setStatus(type, msg) {
+  function afficherStatut(type, msg) {
     if (!statusBox) return;
     if (!msg) {
       statusBox.className = "alert d-none";
@@ -25,17 +25,17 @@ document.addEventListener("DOMContentLoaded", () => {
     statusBox.textContent = msg;
   }
 
-  function clearFeedback() {
+  function effacerErreurs() {
     Object.keys(map).forEach((k) => {
       const input = document.querySelector(map[k].input);
       const err = document.querySelector(map[k].err);
       input.classList.remove("is-invalid", "is-valid");
       if (err) err.textContent = "";
     });
-    setStatus(null, "");
+    afficherStatut(null, "");
   }
 
-  function applyServerResult(data) {
+  function appliquerResultatServeur(data) {
     if (data.values && data.values.telephone) {
       document.querySelector("#telephone").value = data.values.telephone;
     }
@@ -57,13 +57,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (data.errors && data.errors._global) {
-      setStatus("warning", data.errors._global);
+      afficherStatut("warning", data.errors._global);
     }
   }
 
-  async function callValidate() {
+  async function validerEnLigne() {
     const fd = new FormData(form);
-    const res = await fetch("/api/validate/register", {
+    const res = await fetch("/api/valider/inscription", {
       method: "POST",
       body: fd,
       headers: { "X-Requested-With": "XMLHttpRequest" },
@@ -74,7 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    clearFeedback();
+    effacerErreurs();
 
     // Désactive le bouton pour éviter le double envoi
     if (submitBtn) {
@@ -83,21 +83,21 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      const data = await callValidate();
-      applyServerResult(data);
+      const data = await validerEnLigne();
+      appliquerResultatServeur(data);
 
       if (data.ok) {
-        setStatus("success", "Validation OK Envoi en cours...");
+        afficherStatut("success", "Validation OK ✅ Envoi en cours...");
         form.submit();
       } else {
-        setStatus("danger", "Veuillez corriger les erreurs.");
+        afficherStatut("danger", "Veuillez corriger les erreurs.");
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.textContent = "S'inscrire";
         }
       }
     } catch (err) {
-      setStatus("warning", err.message || "Une erreur est survenue.");
+      afficherStatut("warning", err.message || "Une erreur est survenue.");
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.textContent = "S'inscrire";
@@ -108,8 +108,8 @@ document.addEventListener("DOMContentLoaded", () => {
   Object.keys(map).forEach((k) => {
     document.querySelector(map[k].input).addEventListener("blur", async () => {
       try {
-        const data = await callValidate();
-        applyServerResult(data);
+        const data = await validerEnLigne();
+        appliquerResultatServeur(data);
       } catch (_) {}
     });
   });

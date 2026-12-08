@@ -1,6 +1,6 @@
 <?php
-function e($v){ return htmlspecialchars($v ?? '', ENT_QUOTES, 'UTF-8'); }
-function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? 'is-invalid' : ''; }
+function echapper($valeur){ return htmlspecialchars($valeur ?? '', ENT_QUOTES, 'UTF-8'); }
+function classeInvalide($erreurs, $champ){ return ($erreurs[$champ] ?? '') !== '' ? 'is-invalid' : ''; }
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -22,50 +22,54 @@ function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? '
           <?php endif; ?>
 
           <?php if (!empty($globalError)): ?>
-            <div class="alert alert-danger"><?= e($globalError) ?></div>
+            <div class="alert alert-danger"><?= echapper($globalError) ?></div>
           <?php endif; ?>
 
-          <form id="registerForm" method="post" action="/register" novalidate>
+          <form id="registerForm" method="post" action="/inscription" novalidate>
             <div id="formStatus" class="alert d-none"></div>
 
             <div class="mb-3">
               <label for="nom" class="form-label">Nom</label>
-              <input id="nom" name="nom" class="form-control <?= cls_invalid($errors,'nom') ?>" value="<?= e($values['nom'] ?? '') ?>">
-              <div class="invalid-feedback" id="nomError"><?= e($errors['nom'] ?? '') ?></div>
+              <input id="nom" name="nom" class="form-control <?= classeInvalide($errors,'nom') ?>" value="<?= echapper($values['nom'] ?? '') ?>">
+              <div class="invalid-feedback" id="nomError"><?= echapper($errors['nom'] ?? '') ?></div>
             </div>
 
             <div class="mb-3">
               <label for="prenom" class="form-label">Prénom</label>
-              <input id="prenom" name="prenom" class="form-control <?= cls_invalid($errors,'prenom') ?>" value="<?= e($values['prenom'] ?? '') ?>">
-              <div class="invalid-feedback" id="prenomError"><?= e($errors['prenom'] ?? '') ?></div>
+              <input id="prenom" name="prenom" class="form-control <?= classeInvalide($errors,'prenom') ?>" value="<?= echapper($values['prenom'] ?? '') ?>">
+              <div class="invalid-feedback" id="prenomError"><?= echapper($errors['prenom'] ?? '') ?></div>
             </div>
 
             <div class="mb-3">
               <label for="email" class="form-label">Email</label>
-              <input id="email" name="email" class="form-control <?= cls_invalid($errors,'email') ?>" value="<?= e($values['email'] ?? '') ?>">
-              <div class="invalid-feedback" id="emailError"><?= e($errors['email'] ?? '') ?></div>
+              <input id="email" name="email" class="form-control <?= classeInvalide($errors,'email') ?>" value="<?= echapper($values['email'] ?? '') ?>">
+              <div class="invalid-feedback" id="emailError"><?= echapper($errors['email'] ?? '') ?></div>
             </div>
 
             <div class="mb-3">
               <label for="password" class="form-label">Mot de passe</label>
-              <input id="password" name="password" type="password" class="form-control <?= cls_invalid($errors,'password') ?>">
-              <div class="invalid-feedback" id="passwordError"><?= e($errors['password'] ?? '') ?></div>
+              <input id="password" name="password" type="password" class="form-control <?= classeInvalide($errors,'password') ?>">
+              <div class="invalid-feedback" id="passwordError"><?= echapper($errors['password'] ?? '') ?></div>
             </div>
 
             <div class="mb-3">
               <label for="confirm_password" class="form-label">Confirmation</label>
-              <input id="confirm_password" name="confirm_password" type="password" class="form-control <?= cls_invalid($errors,'confirm_password') ?>">
-              <div class="invalid-feedback" id="confirmPasswordError"><?= e($errors['confirm_password'] ?? '') ?></div>
+              <input id="confirm_password" name="confirm_password" type="password" class="form-control <?= classeInvalide($errors,'confirm_password') ?>">
+              <div class="invalid-feedback" id="confirmPasswordError"><?= echapper($errors['confirm_password'] ?? '') ?></div>
             </div>
 
             <div class="mb-3">
               <label for="telephone" class="form-label">Téléphone</label>
-              <input id="telephone" name="telephone" class="form-control <?= cls_invalid($errors,'telephone') ?>" value="<?= e($values['telephone'] ?? '') ?>">
-              <div class="invalid-feedback" id="telephoneError"><?= e($errors['telephone'] ?? '') ?></div>
+              <input id="telephone" name="telephone" class="form-control <?= classeInvalide($errors,'telephone') ?>" value="<?= echapper($values['telephone'] ?? '') ?>">
+              <div class="invalid-feedback" id="telephoneError"><?= echapper($errors['telephone'] ?? '') ?></div>
             </div>
 
             <button id="submitBtn" class="btn btn-primary w-100" type="submit">S'inscrire</button>
           </form>
+
+          <p class="text-center mt-3 mb-0">
+            <a href="/connexion">Déjà un compte ? Se connecter</a>
+          </p>
 
           <script src="/js/validation-ajax.js" defer></script>
         </div>
