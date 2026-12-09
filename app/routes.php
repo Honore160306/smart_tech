@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/controllers/AuthController.php';
+require_once __DIR__ . '/controllers/ProfileController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/CategoryController.php';
 require_once __DIR__ . '/controllers/OrderController.php';
@@ -26,6 +27,10 @@ Flight::route('GET /', function () {
 Flight::route('GET /connexion', ['AuthController', 'afficherConnexion']);
 Flight::route('POST /connexion', ['AuthController', 'traiterConnexion']);
 Flight::route('POST /deconnexion', ['AuthController', 'deconnecter']);
+
+Flight::route('GET /profil', ['ProfileController', 'afficher']);
+Flight::route('POST /profil', ['ProfileController', 'modifier']);
+Flight::route('POST /profil/mot-de-passe', ['ProfileController', 'changerMotDePasse']);
 
 Flight::route('GET /inscription', ['AuthController', 'afficherInscription']);
 Flight::route('POST /inscription', ['AuthController', 'traiterInscription']);

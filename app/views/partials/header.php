@@ -85,6 +85,7 @@ $uHeader = $utilisateur ?? ($_SESSION['utilisateur'] ?? null);
           <?= echapper(($uHeader['prenom'] ?? '') . ' ' . ($uHeader['nom'] ?? '')) ?>
           <span class="badge bg-secondary ms-1"><?= echapper($uHeader['role'] ?? '') ?></span>
         </span>
+        <a class="btn btn-outline-light btn-sm" href="/profil">Profil</a>
         <form method="post" action="/deconnexion" class="m-0">
           <button type="submit" class="btn btn-outline-light btn-sm">Déconnexion</button>
         </form>

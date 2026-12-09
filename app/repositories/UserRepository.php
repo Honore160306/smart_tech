@@ -10,6 +10,28 @@ class UserRepository {
     return (bool)$st->fetchColumn();
   }
 
+  public function emailUtiliseParAutre($email, $id) {
+    $st = $this->pdo->prepare("SELECT 1 FROM user WHERE email = ? AND id != ? LIMIT 1");
+    $st->execute([(string)$email, (int)$id]);
+    return (bool)$st->fetchColumn();
+  }
+
+  public function modifierProfil($id, $nom, $prenom, $email) {
+    $st = $this->pdo->prepare("UPDATE user SET nom = ?, prenom = ?, email = ? WHERE id = ?");
+    $st->execute([(string)$nom, (string)$prenom, (string)$email, (int)$id]);
+  }
+
+  public function motDePasse($id) {
+    $st = $this->pdo->prepare("SELECT mot_de_passe FROM user WHERE id = ?");
+    $st->execute([(int)$id]);
+    return $st->fetchColumn();
+  }
+
+  public function modifierMotDePasse($id, $hash) {
+    $st = $this->pdo->prepare("UPDATE user SET mot_de_passe = ? WHERE id = ?");
+    $st->execute([(string)$hash, (int)$id]);
+  }
+
   public function trouverParEmail($email) {
     // Récupère l'utilisateur et le nom de son rôle via une requête préparée
     $st = $this->pdo->prepare("

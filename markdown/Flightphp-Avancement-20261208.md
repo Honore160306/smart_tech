@@ -42,9 +42,9 @@
 | 2  | Commandes et lignes de commande                | Terminé | 08/12/2026  |
 | 3  | Tri, recherche et filtres                      | Terminé | 09/12/2026  |
 | 4  | Formulaires complets                           | Terminé | 09/12/2026  |
-| 5  | Suppression logique et suppression définitive | En cours | …          |
+| 5  | Suppression logique et suppression définitive | Terminé | 09/12/2026  |
 | 6  | Tableau de bord                                | Terminé | 09/12/2026  |
-| 7  | Profil et paramètres                          | En cours | …          |
+| 7  | Profil et paramètres                          | Terminé | 09/12/2026  |
 | 8  | Navigation et retours à l'utilisateur         | En cours | …          |
 | 9  | Design finalisé                               | En cours | …          |
 | 10 | Jalon final et démonstration                  | En cours | …          |
@@ -140,14 +140,14 @@
 ## Étape 6 : Tableau de bord
 
 
-| Fonction                                     | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ---------------------------------------------- | ------ | ------ | ------------------------------------------ |
-| Commandes du jour                            | [x]  | 09/12/2026 | 4027, 4090                            |
-| Chiffre d'affaires                           | [x]  | 09/12/2026 | 4027, 4090                            |
-| Commandes en attente                         | [x]  | 09/12/2026 | 4027, 4090                            |
-| Choix de la période                         | [x]  | 09/12/2026 | 4027, 4090                            |
-| Graphique d'évolution adapté à la donnée | [x]  | 09/12/2026 | 4027, 4090                            |
-| Totaux identiques à ceux des listes         | [x]  | 09/12/2026 | 4027, 4090                            |
+| Fonction                                     | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ---------------------------------------------- | ------ | ------------ | ------------------------------------------ |
+| Commandes du jour                            | [x]  | 09/12/2026 | 4027, 4090                               |
+| Chiffre d'affaires                           | [x]  | 09/12/2026 | 4027, 4090                               |
+| Commandes en attente                         | [x]  | 09/12/2026 | 4027, 4090                               |
+| Choix de la période                         | [x]  | 09/12/2026 | 4027, 4090                               |
+| Graphique d'évolution adapté à la donnée | [x]  | 09/12/2026 | 4027, 4090                               |
+| Totaux identiques à ceux des listes         | [x]  | 09/12/2026 | 4027, 4090                               |
 
 **Type de graphique choisi et justification :** …
 
@@ -161,10 +161,10 @@
 
 ## Étape 7 : Profil et paramètres
 
-- [ ]  Modification du nom et de l'e-mail
-- [ ]  Changement de mot de passe avec saisie de l'ancien
-- [ ]  Aucun champ « rôle » accepté dans une requête de profil
-- [ ]  Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [X]  Modification du nom et de l'e-mail
+- [X]  Changement de mot de passe avec saisie de l'ancien
+- [X]  Aucun champ « rôle » accepté dans une requête de profil
+- [X]  Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
 **Résultat du test :** …
 
