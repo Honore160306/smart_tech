@@ -35,12 +35,57 @@ Flight::route('GET /accueil', function () {
   if (!AuthService::exigerConnexion()) {
     return;
   }
+
+  $u = AuthService::utilisateurConnecte();
+  $periode = trim((string)(Flight::request()->query->periode ?? '7j'));
+  if (!in_array($periode, ['jour', '7j', 'mois'], true)) {
+    $periode = '7j';
+  }
+
+  $aujourdhui = date('Y-m-d');
+  $fin = date('Y-m-d', strtotime('+1 day'));
+  if ($periode === 'jour') {
+    $debut = $aujourdhui;
+  } elseif ($periode === 'mois') {
+    $debut = date('Y-m-01');
+  } else {
+    $debut = date('Y-m-d', strtotime('-6 days'));
+  }
+
+  $idUser = AuthService::aRole(['GESTIONNAIRE', 'ADMINISTRATEUR'])
+    ? null
+    : (int)$u['id'];
+
+  $repo = new OrderRepository(Flight::db());
+  $stats = $repo->tableauDeBord($idUser, $debut, $fin, $aujourdhui);
+  $evolutionDb = $repo->evolutionTableauDeBord($idUser, $debut, $fin);
+
+  $valeursParJour = [];
+  foreach ($evolutionDb as $ligne) {
+    $valeursParJour[$ligne['jour']] = (float)$ligne['ca'];
+  }
+
+  $evolution = [];
+  $jour = strtotime($debut);
+  $dernierJour = strtotime('-1 day', strtotime($fin));
+  while ($jour <= $dernierJour) {
+    $date = date('Y-m-d', $jour);
+    $evolution[] = [
+      'jour' => $date,
+      'ca' => $valeursParJour[$date] ?? 0
+    ];
+    $jour = strtotime('+1 day', $jour);
+  }
+
   Flight::render('home/index', [
     'titre' => 'Accueil - SmartTech',
-    'utilisateur' => AuthService::utilisateurConnecte(),
+    'utilisateur' => $u,
     'peutEditer' => AuthService::peutGererProduits(),
     'peutCreerCommande' => !AuthService::aRole(['GESTIONNAIRE']),
     'peutGererClients' => AuthService::peutGererClients(),
+    'periode' => $periode,
+    'stats' => $stats,
+    'evolution' => $evolution,
     'flash' => AuthService::recupererFlash()
   ]);
 });

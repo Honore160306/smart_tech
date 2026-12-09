@@ -14,6 +14,69 @@
   </div>
 </div>
 
+<div class="d-flex justify-content-end mb-3">
+  <form method="get" action="/accueil" class="d-flex gap-2">
+    <select name="periode" class="form-select" onchange="this.form.submit()" aria-label="Choisir la période">
+      <option value="jour" <?= $periode === 'jour' ? 'selected' : '' ?>>Aujourd'hui</option>
+      <option value="7j" <?= $periode === '7j' ? 'selected' : '' ?>>7 derniers jours</option>
+      <option value="mois" <?= $periode === 'mois' ? 'selected' : '' ?>>Ce mois</option>
+    </select>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm text-center h-100">
+      <div class="card-body">
+        <p class="text-muted mb-1">Commandes du jour</p>
+        <div class="fs-3 fw-bold"><?= (int)($stats['nb_jour'] ?? 0) ?></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm text-center h-100">
+      <div class="card-body">
+        <p class="text-muted mb-1">Chiffre d'affaires</p>
+        <div class="fs-3 fw-bold"><?= echapper(formaterPrix($stats['chiffre_affaires'] ?? 0)) ?></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm text-center h-100">
+      <div class="card-body">
+        <p class="text-muted mb-1">Commandes en attente</p>
+        <div class="fs-3 fw-bold"><?= (int)($stats['nb_attente'] ?? 0) ?></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h2 class="h5">Évolution du chiffre d'affaires</h2>
+    <?php
+      $maximum = 0;
+      foreach ($evolution as $ligne) {
+        $maximum = max($maximum, (float)$ligne['ca']);
+      }
+    ?>
+    <div class="dashboard-chart">
+      <?php foreach ($evolution as $ligne): ?>
+        <?php $pourcentage = $maximum ? ((float)$ligne['ca'] / $maximum * 100) : 0; ?>
+        <?php $largeur = ((float)$ligne['ca'] > 0) ? (int)$pourcentage : 2; ?>
+        <div class="dashboard-chart-row">
+          <div class="dashboard-chart-date"><?= echapper($ligne['jour']) ?></div>
+          <div class="dashboard-chart-bar">
+            <div class="dashboard-chart-value" style="width: <?= $largeur ?>%">
+              <?= echapper(formaterPrix($ligne['ca'])) ?>
+            </div>
+          </div>
+        </div>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</div>
+
 <div class="row g-3">
   <?php if (!empty($peutGererClients)): ?>
     <div class="col-md-6 col-lg-3">

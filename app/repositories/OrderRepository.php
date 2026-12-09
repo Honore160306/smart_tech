@@ -135,6 +135,51 @@ class OrderRepository {
     ];
   }
 
+  public function tableauDeBord($idUser, $debut, $fin, $aujourdhui) {
+    $conditions = ["o.deleted_at IS NULL", "date(o.date_commande) >= ?", "date(o.date_commande) < ?"];
+    $params = [$debut, $fin];
+
+    if ($idUser !== null) {
+      $conditions[] = "o.id_user = ?";
+      $params[] = (int)$idUser;
+    }
+
+    $sql = "
+      SELECT
+        COUNT(*) AS nb_commandes,
+        SUM(CASE WHEN date(o.date_commande) = ? THEN 1 ELSE 0 END) AS nb_jour,
+        SUM(CASE WHEN o.statut = 'EN_ATTENTE' THEN 1 ELSE 0 END) AS nb_attente,
+        SUM(CASE WHEN o.statut <> 'ANNULEE' THEN o.total ELSE 0 END) AS chiffre_affaires
+      FROM orders o
+      WHERE " . implode(' AND ', $conditions);
+
+    $st = $this->pdo->prepare($sql);
+    $st->execute(array_merge([$aujourdhui], $params));
+    return $st->fetch();
+  }
+
+  public function evolutionTableauDeBord($idUser, $debut, $fin) {
+    $conditions = ["o.deleted_at IS NULL", "date(o.date_commande) >= ?", "date(o.date_commande) < ?"];
+    $params = [$debut, $fin];
+
+    if ($idUser !== null) {
+      $conditions[] = "o.id_user = ?";
+      $params[] = (int)$idUser;
+    }
+
+    $sql = "
+      SELECT date(o.date_commande) AS jour,
+             SUM(CASE WHEN o.statut <> 'ANNULEE' THEN o.total ELSE 0 END) AS ca
+      FROM orders o
+      WHERE " . implode(' AND ', $conditions) . "
+      GROUP BY date(o.date_commande)
+      ORDER BY jour";
+
+    $st = $this->pdo->prepare($sql);
+    $st->execute($params);
+    return $st->fetchAll();
+  }
+
   public function trouverParId($id, $inclureSupprimes = false) {
     $sql = "
       SELECT o.*,

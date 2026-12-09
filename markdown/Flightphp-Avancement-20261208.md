@@ -43,7 +43,7 @@
 | 3  | Tri, recherche et filtres                      | Terminé | 09/12/2026  |
 | 4  | Formulaires complets                           | Terminé | 09/12/2026  |
 | 5  | Suppression logique et suppression définitive | En cours | …          |
-| 6  | Tableau de bord                                | En cours | …          |
+| 6  | Tableau de bord                                | Terminé | 09/12/2026  |
 | 7  | Profil et paramètres                          | En cours | …          |
 | 8  | Navigation et retours à l'utilisateur         | En cours | …          |
 | 9  | Design finalisé                               | En cours | …          |
@@ -142,12 +142,12 @@
 
 | Fonction                                     | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ---------------------------------------------- | ------ | ------ | ------------------------------------------ |
-| Commandes du jour                            | [ ]  | …   | …                                       |
-| Chiffre d'affaires                           | [ ]  | …   | …                                       |
-| Commandes en attente                         | [ ]  | …   | …                                       |
-| Choix de la période                         | [ ]  | …   | …                                       |
-| Graphique d'évolution adapté à la donnée | [ ]  | …   | …                                       |
-| Totaux identiques à ceux des listes         | [ ]  | …   | …                                       |
+| Commandes du jour                            | [x]  | 09/12/2026 | 4027, 4090                            |
+| Chiffre d'affaires                           | [x]  | 09/12/2026 | 4027, 4090                            |
+| Commandes en attente                         | [x]  | 09/12/2026 | 4027, 4090                            |
+| Choix de la période                         | [x]  | 09/12/2026 | 4027, 4090                            |
+| Graphique d'évolution adapté à la donnée | [x]  | 09/12/2026 | 4027, 4090                            |
+| Totaux identiques à ceux des listes         | [x]  | 09/12/2026 | 4027, 4090                            |
 
 **Type de graphique choisi et justification :** …
 
