@@ -6,6 +6,7 @@
 
 ## Identité du binôme
 
+
 | Champ                                       | Valeur                                                                           |
 | --------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Membre 1 (user git)                         | Hernandez-JR                                                                     |
@@ -34,11 +35,12 @@
 
 ## Vue d'ensemble
 
+
 | #  | Étape                                         | Statut   | Date de fin |
 | ---- | ------------------------------------------------ | ---------- | ------------- |
 | 1  | Produits et catégories                        | Terminé | 08/12/2026  |
 | 2  | Commandes et lignes de commande                | Terminé | 08/12/2026  |
-| 3  | Tri, recherche et filtres                      | En cours | …          |
+| 3  | Tri, recherche et filtres                      | Terminé | 09/12/2026  |
 | 4  | Formulaires complets                           | En cours | …          |
 | 5  | Suppression logique et suppression définitive | En cours | …          |
 | 6  | Tableau de bord                                | En cours | …          |
@@ -51,13 +53,14 @@
 
 ## Étape 1 : Produits et catégories
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+
+| Fonction                                                            | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | --------------------------------------------------------------------- | ------ | ------------ | ------------------------------------------ |
-| Tables `Category` et `Product` ajoutées au schéma | [x] | 08/12/2026 | 4090 |
-| Liste des produits avec leur catégorie | [x] | 08/12/2026 | 4090 |
-| Détail d'un produit | [x] | 08/12/2026 | 4090 |
-| Création et modification d'un produit (prix, stock, catégorie) | [x] | 08/12/2026 | 4090 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 08/12/2026 | 4090 |
+| Tables `Category` et `Product` ajoutées au schéma                 | [x]  | 08/12/2026 | 4090                                     |
+| Liste des produits avec leur catégorie                             | [x]  | 08/12/2026 | 4090                                     |
+| Détail d'un produit                                                | [x]  | 08/12/2026 | 4090                                     |
+| Création et modification d'un produit (prix, stock, catégorie)    | [x]  | 08/12/2026 | 4090                                     |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x]  | 08/12/2026 | 4090                                     |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -67,16 +70,17 @@
 
 ## Étape 2 : Commandes et lignes de commande
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| --------------------------------------------------------------------------- | ------ | ---------- | ------------------------------------------ |
-| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 08/12/2026 | 4027 |
-| Création d'une commande avec plusieurs lignes | [x] | 08/12/2026 | 4027 |
-| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 08/12/2026 | 4027 |
-| Total de la commande recalculé à chaque modification des lignes | [x] | 08/12/2026 | 4027 |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 08/12/2026 | 4027 |
-| Liste et détail d'une commande avec le client et les lignes | [x] | 08/12/2026 | 4027 |
-| Un utilisateur ne modifie que ses propres commandes | [x] | 08/12/2026 | 4027 |
-| Annulation d'une commande par le gestionnaire | [x] | 08/12/2026 | 4027 |
+
+| Fonction                                                                  | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| --------------------------------------------------------------------------- | ------ | ------------ | ------------------------------------------ |
+| Tables `Order` et `OrderLine` ajoutées au schéma                        | [x]  | 08/12/2026 | 4027                                     |
+| Création d'une commande avec plusieurs lignes                            | [x]  | 08/12/2026 | 4027                                     |
+| Prix unitaire copié dans la ligne (`unit_price`)                         | [x]  | 08/12/2026 | 4027                                     |
+| Total de la commande recalculé à chaque modification des lignes         | [x]  | 08/12/2026 | 4027                                     |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x]  | 08/12/2026 | 4027                                     |
+| Liste et détail d'une commande avec le client et les lignes              | [x]  | 08/12/2026 | 4027                                     |
+| Un utilisateur ne modifie que ses propres commandes                       | [x]  | 08/12/2026 | 4027                                     |
+| Annulation d'une commande par le gestionnaire                             | [x]  | 08/12/2026 | 4027                                     |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -86,13 +90,14 @@
 
 ## Étape 3 : Tri, recherche et filtres
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ------------------------------------------------------------------------- | ------ | ------ | ------------------------------------------ |
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+
+| Fonction                                                                | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------------------------- | ------ | ------------ | ------------------------------------------ |
+| Tri par colonne sur l'ensemble des données (côté serveur)            | [x]  | 09/12/2026 | 4090                                     |
+| Recherche textuelle avec délai de déclenchement                       | [x]  | 09/12/2026 | 4090                                     |
+| Filtres (statut, date, catégorie)                                      | [x]  | 09/12/2026 | 4090                                     |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x]  | 09/12/2026 | 4090                                     |
+| Message clair quand aucun résultat ne correspond                       | [x]  | 09/12/2026 | 4090                                     |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
@@ -110,9 +115,10 @@
 - [ ]  Validation côté serveur au moins aussi stricte que côté client
 - [ ]  Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
+
 | Formulaire | Règles de validation | Message d'erreur affiché |
 | ------------ | ----------------------- | --------------------------- |
-| … | … | … |
+| …         | …                    | …                        |
 
 ---
 
@@ -131,6 +137,7 @@
 ---
 
 ## Étape 6 : Tableau de bord
+
 
 | Fonction                                     | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ---------------------------------------------- | ------ | ------ | ------------------------------------------ |
@@ -217,9 +224,10 @@
 
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
 
+
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 | -------- | ---------------- | --------------------------- | -------------------------- | --------------------------------------- |
-| … | … | … | … | … |
+| …     | …             | …                        | …                       | …                                    |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -235,13 +243,15 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 Une ligne par séance de travail.
 
+
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 | ------ | -------- | ----------- | ---------------- | ---------- |
-| … | … | … | … | … |
+| …   | …     | …        | …             | …       |
 
 ---
 
 ## Répartition globale du travail
+
 
 | Membre           | Principales contributions |
 | ------------------ | --------------------------- |
