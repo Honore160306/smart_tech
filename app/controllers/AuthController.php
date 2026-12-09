@@ -4,7 +4,8 @@ class AuthController {
   public static function afficherConnexion() {
     Flight::render('auth/login', [
       'email' => '',
-      'erreur' => ''
+      'erreur' => '',
+      'erreurs' => ['email' => '', 'password' => '']
     ]);
   }
 
@@ -18,7 +19,27 @@ class AuthController {
       $reste = $bloqueJusqua - time();
       Flight::render('auth/login', [
         'email' => $email,
-        'erreur' => "Trop de tentatives. Réessayez dans {$reste} secondes."
+        'erreur' => "Trop de tentatives. Réessayez dans {$reste} secondes.",
+        'erreurs' => ['email' => '', 'password' => '']
+      ]);
+      return;
+    }
+
+    // Validation serveur des champs avant vérification en base
+    $erreurs = ['email' => '', 'password' => ''];
+    if ($email === '') {
+      $erreurs['email'] = "L'e-mail est obligatoire.";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+      $erreurs['email'] = "L'e-mail n'est pas valide.";
+    }
+    if ($motDePasse === '') {
+      $erreurs['password'] = "Le mot de passe est obligatoire.";
+    }
+    if ($erreurs['email'] !== '' || $erreurs['password'] !== '') {
+      Flight::render('auth/login', [
+        'email' => $email,
+        'erreur' => '',
+        'erreurs' => $erreurs
       ]);
       return;
     }
@@ -35,7 +56,8 @@ class AuthController {
         }
         Flight::render('auth/login', [
           'email' => $email,
-          'erreur' => 'E-mail ou mot de passe incorrect'
+          'erreur' => 'E-mail ou mot de passe incorrect',
+          'erreurs' => ['email' => '', 'password' => '']
         ]);
         return;
       }
@@ -55,7 +77,8 @@ class AuthController {
     } catch (Throwable $e) {
       Flight::render('auth/login', [
         'email' => $email,
-        'erreur' => 'Une erreur est survenue. Veuillez réessayer.'
+        'erreur' => 'Une erreur est survenue. Veuillez réessayer.',
+        'erreurs' => ['email' => '', 'password' => '']
       ]);
     }
   }

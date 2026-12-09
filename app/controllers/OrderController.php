@@ -130,7 +130,8 @@ class OrderController {
         ['id_product' => '', 'quantite' => 1],
         ['id_product' => '', 'quantite' => 1]
       ],
-      'erreur' => '',
+      'erreurs' => ['id_customer' => '', 'lignes' => ''],
+      'globalError' => '',
       'utilisateur' => AuthService::utilisateurConnecte(),
       'flash' => AuthService::recupererFlash()
     ]);
@@ -159,38 +160,45 @@ class OrderController {
       }
     }
 
-    $idsProduitsValides = array_column($produits, 'id');
+    $erreurs = [
+      'id_customer' => $clientValide ? '' : 'Veuillez choisir un client valide.',
+      'lignes' => ''
+    ];
+
+    $idsProduitsValides = array_map('intval', array_column($produits, 'id'));
     $lignes = [];
     $lignesSaisies = [];
-    $erreur = $clientValide ? '' : 'Veuillez choisir un client valide.';
 
     foreach ($idsProduits as $i => $pidRaw) {
       $pid = (int)$pidRaw;
-      $qte = (int)($quantites[$i] ?? 0);
-      $lignesSaisies[] = ['id_product' => (string)$pidRaw, 'quantite' => $qte > 0 ? $qte : 1];
+      $qteRaw = $quantites[$i] ?? '';
+      $qte = (int)$qteRaw;
+      $lignesSaisies[] = ['id_product' => (string)$pidRaw, 'quantite' => (string)$qteRaw];
 
       if ($pid === 0) {
-        continue; 
+        continue;
       }
-      if (!in_array($pid, array_map('intval', $idsProduitsValides), true) || $qte < 1) {
-        $erreur = 'Chaque produit choisi doit être valide avec une quantité d\'au moins 1.';
-        break;
+      if (!in_array($pid, $idsProduitsValides, true) || $qte < 1) {
+        $erreurs['lignes'] = 'Chaque produit choisi doit être valide avec une quantité d\'au moins 1.';
+      } else {
+        $lignes[] = ['id_product' => $pid, 'quantite' => $qte];
       }
-      $lignes[] = ['id_product' => $pid, 'quantite' => $qte];
     }
 
-    if ($erreur === '' && empty($lignes)) {
-      $erreur = 'Veuillez ajouter au moins un produit à la commande.';
+    if ($erreurs['lignes'] === '' && empty($lignes)) {
+      $erreurs['lignes'] = 'Veuillez ajouter au moins un produit à la commande.';
     }
 
-    if ($erreur !== '') {
+    if ($erreurs['id_customer'] !== '' || $erreurs['lignes'] !== '') {
+      AuthService::definirStatut(422);
       Flight::render('orders/form', [
         'titre' => 'Nouvelle commande - SmartTech',
         'clients' => $clients,
         'produits' => $produits,
         'idCustomer' => (string)$idCustomer,
-        'lignesSaisies' => $lignesSaisies ?: [['id_product' => '', 'quantite' => 1]],
-        'erreur' => $erreur,
+        'lignesSaisies' => $lignesSaisies ?: [['id_product' => '', 'quantite' => '1']],
+        'erreurs' => $erreurs,
+        'globalError' => '',
         'utilisateur' => $u,
         'flash' => AuthService::recupererFlash()
       ]);
@@ -202,13 +210,15 @@ class OrderController {
       AuthService::definirFlash('success', "Commande #$idOrder créée avec succès.");
       Flight::redirect('/commandes/' . $idOrder);
     } catch (Throwable $e) {
+      AuthService::definirStatut(500);
       Flight::render('orders/form', [
         'titre' => 'Nouvelle commande - SmartTech',
         'clients' => $clients,
         'produits' => $produits,
         'idCustomer' => (string)$idCustomer,
         'lignesSaisies' => $lignesSaisies,
-        'erreur' => 'Erreur lors de la création de la commande. Veuillez réessayer.',
+        'erreurs' => ['id_customer' => '', 'lignes' => ''],
+        'globalError' => 'Erreur lors de la création de la commande. Veuillez réessayer.',
         'utilisateur' => $u,
         'flash' => AuthService::recupererFlash()
       ]);

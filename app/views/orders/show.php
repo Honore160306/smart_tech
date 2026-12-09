@@ -133,4 +133,15 @@ require __DIR__ . '/../partials/header.php';
   </div>
 <?php endif; ?>
 
+<script>
+// Désactive le bouton d'envoi sur chaque formulaire pour éviter le double envoi
+document.querySelectorAll('form').forEach((f) => {
+  f.addEventListener('submit', (e) => {
+    if (e.defaultPrevented) return;
+    const b = f.querySelector('button[type="submit"]');
+    if (b) b.disabled = true;
+  });
+});
+</script>
+
 <?php require __DIR__ . '/../partials/footer.php'; ?>
