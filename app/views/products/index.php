@@ -131,10 +131,16 @@ require __DIR__ . '/../partials/header.php';
                 <span class="badge <?= $badgeStock ?>"><?= echapper($libelleStock) ?></span>
               </td>
               <td class="text-end">
-                <a href="/produits/<?= (int)$p['id'] ?>" class="btn btn-sm btn-outline-primary">Détail</a>
-                <?php if (!empty($peutEditer)): ?>
-                  <a href="/produits/<?= (int)$p['id'] ?>/modifier" class="btn btn-sm btn-outline-secondary">Modifier</a>
-                <?php endif; ?>
+                <div class="d-inline-flex gap-1">
+                  <a href="/produits/<?= (int)$p['id'] ?>" class="btn btn-sm btn-outline-primary">Détail</a>
+                  <?php if (!empty($peutEditer)): ?>
+                    <a href="/produits/<?= (int)$p['id'] ?>/modifier" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                    <form method="post" action="/produits/<?= (int)$p['id'] ?>/supprimer" class="d-inline m-0"
+                          onsubmit="return confirm('Placer ce produit dans la corbeille ?');">
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                    </form>
+                  <?php endif; ?>
+                </div>
               </td>
             </tr>
           <?php endforeach; ?>

@@ -246,20 +246,39 @@ class CustomerController {
       return;
     }
 
+    $repo->supprimer((int)$id);
+    AuthService::definirFlash('success', 'Client déplacé dans la corbeille (suppression logique).');
+    Flight::redirect('/clients');
+  }
+
+  public static function supprimerDefinitivement($id) {
+    if (!AuthService::exigerRole(['ADMINISTRATEUR'], "Accès refusé : la suppression définitive est réservée à l'administrateur.")) {
+      return;
+    }
+
+    $repo = new CustomerRepository(Flight::db());
+    $client = $repo->trouverParId((int)$id, true);
+    $retourCorbeille = (Flight::request()->data->from === 'corbeille');
+
+    if (!$client) {
+      AuthService::rendreErreur(404, 'Client introuvable', "Le client demandé n'existe pas.");
+      return;
+    }
+
     $nbCommandes = $repo->compterCommandes((int)$id);
     if ($nbCommandes > 0) {
-      AuthService::definirFlash('danger', "Impossible de supprimer ce client car il est associé à {$nbCommandes} commande(s).");
-      Flight::redirect('/clients/' . (int)$id);
+      AuthService::definirFlash('danger', "Suppression définitive bloquée : ce client est encore lié à {$nbCommandes} commande(s).");
+      Flight::redirect($retourCorbeille ? '/corbeille' : '/clients/' . (int)$id);
       return;
     }
 
     try {
-      $repo->supprimer((int)$id);
-      AuthService::definirFlash('success', 'Client supprimé avec succès.');
-      Flight::redirect('/clients');
+      $repo->supprimerDefinitivement((int)$id);
+      AuthService::definirFlash('success', 'Client supprimé définitivement.');
+      Flight::redirect($retourCorbeille ? '/corbeille' : '/clients');
     } catch (Throwable $e) {
-      AuthService::definirFlash('danger', 'Impossible de supprimer ce client.');
-      Flight::redirect('/clients/' . (int)$id);
+      AuthService::definirFlash('danger', 'Impossible de supprimer définitivement ce client.');
+      Flight::redirect($retourCorbeille ? '/corbeille' : '/clients/' . (int)$id);
     }
   }
 }

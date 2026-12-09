@@ -47,14 +47,16 @@ CREATE TABLE customer (
     email TEXT,
     telephone TEXT,
     adresse TEXT,
-    date_creation DATETIME DEFAULT CURRENT_TIMESTAMP
+    date_creation DATETIME DEFAULT CURRENT_TIMESTAMP,
+    deleted_at DATETIME DEFAULT NULL
 );
 
 -- 4. CATEGORY
 
 CREATE TABLE category (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nom TEXT NOT NULL UNIQUE
+    nom TEXT NOT NULL UNIQUE,
+    deleted_at DATETIME DEFAULT NULL
 );
 
 -- 5. PRODUCT
@@ -69,6 +71,7 @@ CREATE TABLE product (
     image TEXT,
     date_ajout DATETIME DEFAULT CURRENT_TIMESTAMP,
     id_category INTEGER NOT NULL,
+    deleted_at DATETIME DEFAULT NULL,
     FOREIGN KEY (id_category) REFERENCES category(id)
 );
 
@@ -88,6 +91,7 @@ CREATE TABLE orders (
     total NUMERIC NOT NULL DEFAULT 0 CHECK (total >= 0),
     id_customer INTEGER NOT NULL,
     id_user INTEGER NOT NULL,
+    deleted_at DATETIME DEFAULT NULL,
     FOREIGN KEY (id_customer) REFERENCES customer(id),
     FOREIGN KEY (id_user) REFERENCES user(id)
 );
@@ -127,3 +131,7 @@ CREATE INDEX idx_orders_user ON orders(id_user);
 CREATE INDEX idx_order_line_order ON order_line(id_order);
 CREATE INDEX idx_order_line_product ON order_line(id_product);
 CREATE INDEX idx_audit_user ON audit_log(id_user);
+CREATE INDEX idx_customer_deleted ON customer(deleted_at);
+CREATE INDEX idx_category_deleted ON category(deleted_at);
+CREATE INDEX idx_product_deleted ON product(deleted_at);
+CREATE INDEX idx_orders_deleted ON orders(deleted_at);

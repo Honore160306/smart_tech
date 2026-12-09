@@ -7,7 +7,7 @@ class CustomerRepository {
   }
 
   public function listerPagine(array $criteres = [], $page = 1, $parPage = 5) {
-    $conditions = [];
+    $conditions = ['c.deleted_at IS NULL'];
     $params = [];
 
     $recherche = trim((string)($criteres['q'] ?? ''));
@@ -27,7 +27,7 @@ class CustomerRepository {
       }
     }
 
-    $whereSql = !empty($conditions) ? (' WHERE ' . implode(' AND ', $conditions)) : '';
+    $whereSql = ' WHERE ' . implode(' AND ', $conditions);
 
     $stCount = $this->pdo->prepare("SELECT COUNT(*) FROM customer c" . $whereSql);
     $stCount->execute($params);
@@ -55,7 +55,7 @@ class CustomerRepository {
         c.telephone,
         c.adresse,
         c.date_creation,
-        (SELECT COUNT(*) FROM orders o WHERE o.id_customer = c.id) AS nb_commandes
+        (SELECT COUNT(*) FROM orders o WHERE o.id_customer = c.id AND o.deleted_at IS NULL) AS nb_commandes
       FROM customer c
       {$whereSql}
       ORDER BY {$colonneSql} {$ordre}, c.id DESC
@@ -80,8 +80,24 @@ class CustomerRepository {
     ];
   }
 
-  public function trouverParId($id) {
-    $st = $this->pdo->prepare("
+  public function listerSupprimes() {
+    return $this->pdo->query("
+      SELECT
+        c.id,
+        c.nom,
+        c.prenom,
+        c.email,
+        c.telephone,
+        c.deleted_at,
+        (SELECT COUNT(*) FROM orders o WHERE o.id_customer = c.id) AS nb_commandes
+      FROM customer c
+      WHERE c.deleted_at IS NOT NULL
+      ORDER BY c.deleted_at DESC, c.id DESC
+    ")->fetchAll();
+  }
+
+  public function trouverParId($id, $inclureSupprimes = false) {
+    $sql = "
       SELECT
         c.id,
         c.nom,
@@ -90,11 +106,16 @@ class CustomerRepository {
         c.telephone,
         c.adresse,
         c.date_creation,
-        (SELECT COUNT(*) FROM orders o WHERE o.id_customer = c.id) AS nb_commandes
+        c.deleted_at,
+        (SELECT COUNT(*) FROM orders o WHERE o.id_customer = c.id AND o.deleted_at IS NULL) AS nb_commandes
       FROM customer c
       WHERE c.id = ?
-      LIMIT 1
-    ");
+    ";
+    if (!$inclureSupprimes) {
+      $sql .= " AND c.deleted_at IS NULL ";
+    }
+    $sql .= " LIMIT 1";
+    $st = $this->pdo->prepare($sql);
     $st->execute([(int)$id]);
     return $st->fetch() ?: null;
   }
@@ -128,7 +149,7 @@ class CustomerRepository {
           email = ?,
           telephone = ?,
           adresse = ?
-      WHERE id = ?
+      WHERE id = ? AND deleted_at IS NULL
     ");
     return $st->execute([
       (string)$donnees['nom'],
@@ -141,6 +162,16 @@ class CustomerRepository {
   }
 
   public function supprimer($id) {
+    $st = $this->pdo->prepare("UPDATE customer SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL");
+    return $st->execute([(int)$id]);
+  }
+
+  public function restaurer($id) {
+    $st = $this->pdo->prepare("UPDATE customer SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL");
+    return $st->execute([(int)$id]);
+  }
+
+  public function supprimerDefinitivement($id) {
     $st = $this->pdo->prepare("DELETE FROM customer WHERE id = ?");
     return $st->execute([(int)$id]);
   }

@@ -118,4 +118,59 @@ class CategoryController {
       'utilisateur' => AuthService::utilisateurConnecte()
     ]);
   }
+
+  public static function supprimer($id) {
+    if (!AuthService::exigerRole(['GESTIONNAIRE', 'ADMINISTRATEUR'], "Accès refusé : seul un gestionnaire ou un administrateur peut supprimer une catégorie.")) {
+      return;
+    }
+
+    $catRepo = new CategoryRepository(Flight::db());
+    $categorie = $catRepo->trouverParId((int)$id);
+    if (!$categorie) {
+      AuthService::rendreErreur(404, 'Catégorie introuvable', "La catégorie demandée n'existe pas.");
+      return;
+    }
+
+    $nbActifs = $catRepo->compterProduitsActifs((int)$id);
+    if ($nbActifs > 0) {
+      AuthService::definirFlash('danger', "Impossible de supprimer cette catégorie : {$nbActifs} produit(s) actif(s) y sont rattachés.");
+      Flight::redirect('/categories');
+      return;
+    }
+
+    $catRepo->supprimer((int)$id);
+    AuthService::definirFlash('success', 'Catégorie déplacée dans la corbeille (suppression logique).');
+    Flight::redirect('/categories');
+  }
+
+  public static function supprimerDefinitivement($id) {
+    if (!AuthService::exigerRole(['ADMINISTRATEUR'], "Accès refusé : la suppression définitive est réservée à l'administrateur.")) {
+      return;
+    }
+
+    $catRepo = new CategoryRepository(Flight::db());
+    $categorie = $catRepo->trouverParId((int)$id, true);
+    $retourCorbeille = (Flight::request()->data->from === 'corbeille');
+
+    if (!$categorie) {
+      AuthService::rendreErreur(404, 'Catégorie introuvable', "La catégorie demandée n'existe pas.");
+      return;
+    }
+
+    $nbTous = $catRepo->compterTousProduits((int)$id);
+    if ($nbTous > 0) {
+      AuthService::definirFlash('danger', "Suppression définitive bloquée : {$nbTous} produit(s) référencent encore cette catégorie.");
+      Flight::redirect($retourCorbeille ? '/corbeille' : '/categories');
+      return;
+    }
+
+    try {
+      $catRepo->supprimerDefinitivement((int)$id);
+      AuthService::definirFlash('success', 'Catégorie supprimée définitivement.');
+      Flight::redirect($retourCorbeille ? '/corbeille' : '/categories');
+    } catch (Throwable $e) {
+      AuthService::definirFlash('danger', 'Impossible de supprimer définitivement cette catégorie.');
+      Flight::redirect($retourCorbeille ? '/corbeille' : '/categories');
+    }
+  }
 }

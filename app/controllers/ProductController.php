@@ -281,4 +281,52 @@ class ProductController {
       'utilisateur' => AuthService::utilisateurConnecte()
     ]);
   }
+
+  public static function supprimer($id) {
+    if (!AuthService::exigerRole(['GESTIONNAIRE', 'ADMINISTRATEUR'], "Accès refusé : seul un gestionnaire ou un administrateur peut supprimer un produit.")) {
+      return;
+    }
+
+    $prodRepo = new ProductRepository(Flight::db());
+    $produit = $prodRepo->trouverParId((int)$id);
+    if (!$produit) {
+      AuthService::rendreErreur(404, 'Produit introuvable', "Le produit demandé n'existe pas.");
+      return;
+    }
+
+    $prodRepo->supprimer((int)$id);
+    AuthService::definirFlash('success', 'Produit déplacé dans la corbeille (suppression logique).');
+    Flight::redirect('/produits');
+  }
+
+  public static function supprimerDefinitivement($id) {
+    if (!AuthService::exigerRole(['ADMINISTRATEUR'], "Accès refusé : la suppression définitive est réservée à l'administrateur.")) {
+      return;
+    }
+
+    $prodRepo = new ProductRepository(Flight::db());
+    $produit = $prodRepo->trouverParId((int)$id, true);
+    $retourCorbeille = (Flight::request()->data->from === 'corbeille');
+
+    if (!$produit) {
+      AuthService::rendreErreur(404, 'Produit introuvable', "Le produit demandé n'existe pas.");
+      return;
+    }
+
+    $nbLignes = $prodRepo->compterLignesCommande((int)$id);
+    if ($nbLignes > 0) {
+      AuthService::definirFlash('danger', "Suppression définitive bloquée : ce produit figure dans {$nbLignes} ligne(s) de commande.");
+      Flight::redirect($retourCorbeille ? '/corbeille' : '/produits/' . (int)$id);
+      return;
+    }
+
+    try {
+      $prodRepo->supprimerDefinitivement((int)$id);
+      AuthService::definirFlash('success', 'Produit supprimé définitivement.');
+      Flight::redirect($retourCorbeille ? '/corbeille' : '/produits');
+    } catch (Throwable $e) {
+      AuthService::definirFlash('danger', 'Impossible de supprimer définitivement ce produit.');
+      Flight::redirect($retourCorbeille ? '/corbeille' : '/produits/' . (int)$id);
+    }
+  }
 }

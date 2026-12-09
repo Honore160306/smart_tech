@@ -25,6 +25,10 @@ class AuthService {
     return self::aRole(['UTILISATEUR', 'ADMINISTRATEUR']);
   }
 
+  public static function estAdmin() {
+    return self::aRole(['ADMINISTRATEUR']);
+  }
+
   public static function exigerConnexion() {
     if (!self::estConnecte()) {
       self::definirFlash('warning', 'Veuillez vous connecter pour accéder à cette page.');

@@ -7,7 +7,7 @@ class OrderRepository {
   }
 
   private function construireFiltresSql($idUser, array $criteres) {
-    $conditions = [];
+    $conditions = ['o.deleted_at IS NULL'];
     $params = [];
 
     if ($idUser !== null) {
@@ -50,7 +50,7 @@ class OrderRepository {
       }
     }
 
-    $whereSql = !empty($conditions) ? (" WHERE " . implode(' AND ', $conditions)) : '';
+    $whereSql = " WHERE " . implode(' AND ', $conditions);
     return [$whereSql, $params];
   }
 
@@ -135,8 +135,8 @@ class OrderRepository {
     ];
   }
 
-  public function trouverParId($id) {
-    $st = $this->pdo->prepare("
+  public function trouverParId($id, $inclureSupprimes = false) {
+    $sql = "
       SELECT o.*,
              c.nom AS client_nom, c.prenom AS client_prenom,
              c.email AS client_email, c.telephone AS client_tel,
@@ -145,10 +145,28 @@ class OrderRepository {
       JOIN customer c ON c.id = o.id_customer
       JOIN user u ON u.id = o.id_user
       WHERE o.id = ?
-      LIMIT 1
-    ");
+    ";
+    if (!$inclureSupprimes) {
+      $sql .= " AND o.deleted_at IS NULL ";
+    }
+    $sql .= " LIMIT 1";
+    $st = $this->pdo->prepare($sql);
     $st->execute([(int)$id]);
     return $st->fetch() ?: null;
+  }
+
+  public function listerSupprimes() {
+    return $this->pdo->query("
+      SELECT o.id, o.date_commande, o.statut, o.total, o.deleted_at,
+             c.nom AS client_nom, c.prenom AS client_prenom,
+             u.nom AS user_nom, u.prenom AS user_prenom,
+             (SELECT COUNT(*) FROM order_line ol WHERE ol.id_order = o.id) AS nb_lignes
+      FROM orders o
+      JOIN customer c ON c.id = o.id_customer
+      JOIN user u ON u.id = o.id_user
+      WHERE o.deleted_at IS NOT NULL
+      ORDER BY o.deleted_at DESC, o.id DESC
+    ")->fetchAll();
   }
 
   public function listerLignes($idOrder) {
@@ -165,11 +183,11 @@ class OrderRepository {
   }
 
   public function listerClients() {
-    return $this->pdo->query("SELECT id, nom, prenom FROM customer ORDER BY nom, prenom")->fetchAll();
+    return $this->pdo->query("SELECT id, nom, prenom FROM customer WHERE deleted_at IS NULL ORDER BY nom, prenom")->fetchAll();
   }
 
   public function listerProduits() {
-    return $this->pdo->query("SELECT id, nom, prix, stock FROM product ORDER BY nom")->fetchAll();
+    return $this->pdo->query("SELECT id, nom, prix, stock FROM product WHERE deleted_at IS NULL ORDER BY nom")->fetchAll();
   }
 
   public function recalculerTotal($idOrder) {
@@ -184,6 +202,12 @@ class OrderRepository {
   public function creerAvecLignes($idCustomer, $idUser, array $lignes) {
     $this->pdo->beginTransaction();
     try {
+      $stClient = $this->pdo->prepare("SELECT 1 FROM customer WHERE id = ? AND deleted_at IS NULL LIMIT 1");
+      $stClient->execute([(int)$idCustomer]);
+      if (!$stClient->fetchColumn()) {
+        throw new RuntimeException('Client introuvable ou supprimé.');
+      }
+
       $st = $this->pdo->prepare("
         INSERT INTO orders (statut, total, id_customer, id_user)
         VALUES ('EN_ATTENTE', 0, ?, ?)
@@ -191,7 +215,7 @@ class OrderRepository {
       $st->execute([(int)$idCustomer, (int)$idUser]);
       $idOrder = (int)$this->pdo->lastInsertId();
 
-      $stPrix = $this->pdo->prepare("SELECT prix FROM product WHERE id = ? LIMIT 1");
+      $stPrix = $this->pdo->prepare("SELECT prix FROM product WHERE id = ? AND deleted_at IS NULL LIMIT 1");
       $stLigne = $this->pdo->prepare("
         INSERT INTO order_line (quantite, unit_price, id_order, id_product)
         VALUES (?, ?, ?, ?)
@@ -218,7 +242,7 @@ class OrderRepository {
   }
 
   public function ajouterLigne($idOrder, $idProduct, $quantite) {
-    $stPrix = $this->pdo->prepare("SELECT prix FROM product WHERE id = ? LIMIT 1");
+    $stPrix = $this->pdo->prepare("SELECT prix FROM product WHERE id = ? AND deleted_at IS NULL LIMIT 1");
     $stPrix->execute([(int)$idProduct]);
     $prix = $stPrix->fetchColumn();
     if ($prix === false) {
@@ -247,7 +271,36 @@ class OrderRepository {
   }
 
   public function changerStatut($idOrder, $statut) {
-    $st = $this->pdo->prepare("UPDATE orders SET statut = ? WHERE id = ?");
+    $st = $this->pdo->prepare("UPDATE orders SET statut = ? WHERE id = ? AND deleted_at IS NULL");
     $st->execute([(string)$statut, (int)$idOrder]);
+  }
+
+  public function supprimer($idOrder) {
+    $st = $this->pdo->prepare("UPDATE orders SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL");
+    return $st->execute([(int)$idOrder]);
+  }
+
+  public function restaurer($idOrder) {
+    $st = $this->pdo->prepare("UPDATE orders SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL");
+    return $st->execute([(int)$idOrder]);
+  }
+
+  public function supprimerDefinitivement($idOrder) {
+    $this->pdo->beginTransaction();
+    try {
+      $stLignes = $this->pdo->prepare("DELETE FROM order_line WHERE id_order = ?");
+      $stLignes->execute([(int)$idOrder]);
+
+      $stOrder = $this->pdo->prepare("DELETE FROM orders WHERE id = ?");
+      $stOrder->execute([(int)$idOrder]);
+
+      $this->pdo->commit();
+      return true;
+    } catch (Throwable $e) {
+      if ($this->pdo->inTransaction()) {
+        $this->pdo->rollBack();
+      }
+      throw $e;
+    }
   }
 }

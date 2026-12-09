@@ -7,7 +7,7 @@ class ProductRepository {
   }
 
   private function construireFiltresSql(array $criteres) {
-    $conditions = [];
+    $conditions = ['p.deleted_at IS NULL'];
     $params = [];
 
     $idCategory = $criteres['categorie'] ?? null;
@@ -31,7 +31,7 @@ class ProductRepository {
       }
     }
 
-    $whereSql = !empty($conditions) ? (" WHERE " . implode(' AND ', $conditions)) : '';
+    $whereSql = " WHERE " . implode(' AND ', $conditions);
     return [$whereSql, $params];
   }
 
@@ -129,8 +129,8 @@ class ProductRepository {
     ];
   }
 
-  public function trouverParId($id) {
-    $st = $this->pdo->prepare("
+  public function trouverParId($id, $inclureSupprimes = false) {
+    $sql = "
       SELECT
         p.id,
         p.nom,
@@ -141,14 +141,45 @@ class ProductRepository {
         p.image,
         p.date_ajout,
         p.id_category,
-        c.nom AS category_nom
+        p.deleted_at,
+        c.nom AS category_nom,
+        (SELECT COUNT(*) FROM order_line ol WHERE ol.id_product = p.id) AS nb_lignes_commande
       FROM product p
       JOIN category c ON c.id = p.id_category
       WHERE p.id = ?
-      LIMIT 1
-    ");
+    ";
+    if (!$inclureSupprimes) {
+      $sql .= " AND p.deleted_at IS NULL ";
+    }
+    $sql .= " LIMIT 1";
+
+    $st = $this->pdo->prepare($sql);
     $st->execute([(int)$id]);
     return $st->fetch() ?: null;
+  }
+
+  public function listerSupprimes() {
+    return $this->pdo->query("
+      SELECT
+        p.id,
+        p.nom,
+        p.marque,
+        p.prix,
+        p.stock,
+        p.deleted_at,
+        c.nom AS category_nom,
+        (SELECT COUNT(*) FROM order_line ol WHERE ol.id_product = p.id) AS nb_lignes_commande
+      FROM product p
+      JOIN category c ON c.id = p.id_category
+      WHERE p.deleted_at IS NOT NULL
+      ORDER BY p.deleted_at DESC, p.id DESC
+    ")->fetchAll();
+  }
+
+  public function compterLignesCommande($id) {
+    $st = $this->pdo->prepare("SELECT COUNT(*) FROM order_line WHERE id_product = ?");
+    $st->execute([(int)$id]);
+    return (int)$st->fetchColumn();
   }
 
   public function creer(array $donnees) {
@@ -178,7 +209,7 @@ class ProductRepository {
           stock = ?,
           image = ?,
           id_category = ?
-      WHERE id = ?
+      WHERE id = ? AND deleted_at IS NULL
     ");
     return $st->execute([
       (string)$donnees['nom'],
@@ -190,5 +221,20 @@ class ProductRepository {
       (int)$donnees['id_category'],
       (int)$id,
     ]);
+  }
+
+  public function supprimer($id) {
+    $st = $this->pdo->prepare("UPDATE product SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL");
+    return $st->execute([(int)$id]);
+  }
+
+  public function restaurer($id) {
+    $st = $this->pdo->prepare("UPDATE product SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL");
+    return $st->execute([(int)$id]);
+  }
+
+  public function supprimerDefinitivement($id) {
+    $st = $this->pdo->prepare("DELETE FROM product WHERE id = ?");
+    return $st->execute([(int)$id]);
   }
 }

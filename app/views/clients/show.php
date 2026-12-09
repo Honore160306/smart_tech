@@ -18,9 +18,15 @@
       <a href="/clients" class="btn btn-outline-secondary">Retour à la liste</a>
       <a href="/clients/<?= (int)$client['id'] ?>/modifier" class="btn btn-primary">Modifier</a>
       <form method="post" action="/clients/<?= (int)$client['id'] ?>/supprimer" class="m-0"
-            onsubmit="return confirm('Confirmer la suppression définitive de ce client ?');">
+            onsubmit="return confirm('Placer ce client dans la corbeille ?');">
         <button type="submit" class="btn btn-outline-danger">Supprimer</button>
       </form>
+      <?php if (class_exists('AuthService') && AuthService::estAdmin()): ?>
+        <form method="post" action="/clients/<?= (int)$client['id'] ?>/supprimer-definitivement" class="m-0"
+              onsubmit="return confirm('Supprimer définitivement ce client de la base ? Action irréversible.');">
+          <button type="submit" class="btn btn-danger">Supprimer définitivement</button>
+        </form>
+      <?php endif; ?>
     </div>
   </div>
 

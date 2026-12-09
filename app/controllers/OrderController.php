@@ -92,6 +92,7 @@ class OrderController {
     $estSeulementGestionnaire = AuthService::aRole(['GESTIONNAIRE']);
     $peutModifier = ($commande['statut'] === 'EN_ATTENTE') && !$estSeulementGestionnaire && ($estGestionnaire || $estProprietaire);
     $peutChangerStatut = !$estSeulementGestionnaire && ($estGestionnaire || $estProprietaire);
+    $peutSupprimer = !$estSeulementGestionnaire && (AuthService::estAdmin() || $estProprietaire);
 
     Flight::render('orders/show', [
       'titre' => 'Commande #' . (int)$commande['id'] . ' - SmartTech',
@@ -101,6 +102,7 @@ class OrderController {
       'peutModifier' => $peutModifier,
       'peutChangerStatut' => $peutChangerStatut,
       'peutAnnuler' => $estGestionnaire,
+      'peutSupprimer' => $peutSupprimer,
       'utilisateur' => $u,
       'flash' => AuthService::recupererFlash()
     ]);
@@ -356,5 +358,57 @@ class OrderController {
     $repo->changerStatut((int)$id, $nouveauStatut);
     AuthService::definirFlash('success', "Statut mis à jour : $nouveauStatut.");
     Flight::redirect('/commandes/' . (int)$id);
+  }
+
+  public static function supprimer($id) {
+    if (!AuthService::exigerConnexion()) {
+      return;
+    }
+    if (AuthService::aRole(['GESTIONNAIRE'])) {
+      AuthService::rendreErreur(403, 'Accès refusé (403)', "Un gestionnaire peut uniquement annuler une commande.");
+      return;
+    }
+
+    $u = AuthService::utilisateurConnecte();
+    $repo = new OrderRepository(Flight::db());
+    $commande = $repo->trouverParId((int)$id);
+
+    if (!$commande) {
+      AuthService::rendreErreur(404, 'Commande introuvable', "Cette commande n'existe pas.");
+      return;
+    }
+
+    if (!AuthService::estAdmin() && (int)$commande['id_user'] !== (int)$u['id']) {
+      AuthService::rendreErreur(403, 'Accès refusé (403)', "Vous ne pouvez supprimer que vos propres commandes.");
+      return;
+    }
+
+    $repo->supprimer((int)$id);
+    AuthService::definirFlash('success', "Commande #" . (int)$id . " déplacée dans la corbeille (suppression logique).");
+    Flight::redirect('/commandes');
+  }
+
+  public static function supprimerDefinitivement($id) {
+    if (!AuthService::exigerRole(['ADMINISTRATEUR'], "Accès refusé : la suppression définitive est réservée à l'administrateur.")) {
+      return;
+    }
+
+    $repo = new OrderRepository(Flight::db());
+    $commande = $repo->trouverParId((int)$id, true);
+    $retourCorbeille = (Flight::request()->data->from === 'corbeille');
+
+    if (!$commande) {
+      AuthService::rendreErreur(404, 'Commande introuvable', "Cette commande n'existe pas.");
+      return;
+    }
+
+    try {
+      $repo->supprimerDefinitivement((int)$id);
+      AuthService::definirFlash('success', "Commande #" . (int)$id . " et ses lignes supprimées définitivement.");
+      Flight::redirect($retourCorbeille ? '/corbeille' : '/commandes');
+    } catch (Throwable $e) {
+      AuthService::definirFlash('danger', 'Impossible de supprimer définitivement cette commande.');
+      Flight::redirect($retourCorbeille ? '/corbeille' : '/commandes/' . (int)$id);
+    }
   }
 }

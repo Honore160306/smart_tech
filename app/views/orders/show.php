@@ -5,6 +5,7 @@ $produits = $produits ?? [];
 $peutModifier = $peutModifier ?? false;
 $peutChangerStatut = $peutChangerStatut ?? false;
 $peutAnnuler = $peutAnnuler ?? false;
+$peutSupprimer = $peutSupprimer ?? false;
 $badgesStatut = [
   'EN_ATTENTE' => 'bg-warning text-dark',
   'VALIDEE' => 'bg-primary',
@@ -29,7 +30,7 @@ require __DIR__ . '/../partials/header.php';
       <span class="badge <?= $badgesStatut[$commande['statut']] ?? 'bg-secondary' ?>"><?= echapper($commande['statut']) ?></span>
     </p>
 
-    <?php if ($peutChangerStatut || $peutAnnuler): ?>
+    <?php if ($peutChangerStatut || $peutAnnuler || $peutSupprimer || (class_exists('AuthService') && AuthService::estAdmin())): ?>
       <div class="d-flex flex-wrap gap-2 mt-3">
         <?php if ($commande['statut'] === 'EN_ATTENTE' && $peutChangerStatut): ?>
           <form method="post" action="/commandes/<?= (int)$commande['id'] ?>/statut" class="m-0">
@@ -49,6 +50,18 @@ require __DIR__ . '/../partials/header.php';
           <form method="post" action="/commandes/<?= (int)$commande['id'] ?>/statut" class="m-0" onsubmit="return confirm('Confirmer l\'annulation de cette commande ?');">
             <input type="hidden" name="statut" value="ANNULEE">
             <button type="submit" class="btn btn-sm btn-outline-danger">Annuler la commande</button>
+          </form>
+        <?php endif; ?>
+
+        <?php if ($peutSupprimer): ?>
+          <form method="post" action="/commandes/<?= (int)$commande['id'] ?>/supprimer" class="m-0" onsubmit="return confirm('Placer cette commande dans la corbeille ?');">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+          </form>
+        <?php endif; ?>
+
+        <?php if (class_exists('AuthService') && AuthService::estAdmin()): ?>
+          <form method="post" action="/commandes/<?= (int)$commande['id'] ?>/supprimer-definitivement" class="m-0" onsubmit="return confirm('Supprimer définitivement cette commande et ses lignes ? Action irréversible.');">
+            <button type="submit" class="btn btn-sm btn-danger">Supprimer définitivement</button>
           </form>
         <?php endif; ?>
       </div>

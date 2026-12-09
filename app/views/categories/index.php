@@ -42,10 +42,16 @@ require __DIR__ . '/../partials/header.php';
                     <span class="badge bg-secondary"><?= (int)$cat['nb_produits'] ?></span>
                   </td>
                   <td class="text-end">
-                    <a href="/produits?categorie=<?= (int)$cat['id'] ?>" class="btn btn-sm btn-outline-primary">Produits</a>
-                    <?php if (!empty($peutEditer)): ?>
-                      <a href="/categories/<?= (int)$cat['id'] ?>/modifier" class="btn btn-sm btn-outline-secondary">Modifier</a>
-                    <?php endif; ?>
+                    <div class="d-inline-flex gap-1">
+                      <a href="/produits?categorie=<?= (int)$cat['id'] ?>" class="btn btn-sm btn-outline-primary">Produits</a>
+                      <?php if (!empty($peutEditer)): ?>
+                        <a href="/categories/<?= (int)$cat['id'] ?>/modifier" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                        <form method="post" action="/categories/<?= (int)$cat['id'] ?>/supprimer" class="d-inline m-0"
+                              onsubmit="return confirm('Placer cette catégorie dans la corbeille ?');">
+                          <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                        </form>
+                      <?php endif; ?>
+                    </div>
                   </td>
                 </tr>
               <?php endforeach; ?>

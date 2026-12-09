@@ -4,6 +4,7 @@ require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/CategoryController.php';
 require_once __DIR__ . '/controllers/OrderController.php';
 require_once __DIR__ . '/controllers/CustomerController.php';
+require_once __DIR__ . '/controllers/TrashController.php';
 require_once __DIR__ . '/services/AuthService.php';
 require_once __DIR__ . '/services/Paginator.php';
 require_once __DIR__ . '/services/Validator.php';
@@ -51,12 +52,16 @@ Flight::route('POST /produits/nouveau', ['ProductController', 'traiterCreation']
 Flight::route('GET /produits/@id:[0-9]+', ['ProductController', 'afficherDetail']);
 Flight::route('GET /produits/@id:[0-9]+/modifier', ['ProductController', 'afficherModification']);
 Flight::route('POST /produits/@id:[0-9]+/modifier', ['ProductController', 'traiterModification']);
+Flight::route('POST /produits/@id:[0-9]+/supprimer', ['ProductController', 'supprimer']);
+Flight::route('POST /produits/@id:[0-9]+/supprimer-definitivement', ['ProductController', 'supprimerDefinitivement']);
 
 // Catégories
 Flight::route('GET /categories', ['CategoryController', 'lister']);
 Flight::route('POST /categories/nouveau', ['CategoryController', 'traiterCreation']);
 Flight::route('GET /categories/@id:[0-9]+/modifier', ['CategoryController', 'afficherModification']);
 Flight::route('POST /categories/@id:[0-9]+/modifier', ['CategoryController', 'traiterModification']);
+Flight::route('POST /categories/@id:[0-9]+/supprimer', ['CategoryController', 'supprimer']);
+Flight::route('POST /categories/@id:[0-9]+/supprimer-definitivement', ['CategoryController', 'supprimerDefinitivement']);
 
 // Commandes
 Flight::route('GET /commandes', ['OrderController', 'lister']);
@@ -67,6 +72,8 @@ Flight::route('POST /commandes/@id:[0-9]+/lignes/ajouter', ['OrderController', '
 Flight::route('POST /commandes/@id:[0-9]+/lignes/@idLigne:[0-9]+/modifier', ['OrderController', 'modifierLigne']);
 Flight::route('POST /commandes/@id:[0-9]+/lignes/@idLigne:[0-9]+/supprimer', ['OrderController', 'supprimerLigne']);
 Flight::route('POST /commandes/@id:[0-9]+/statut', ['OrderController', 'changerStatut']);
+Flight::route('POST /commandes/@id:[0-9]+/supprimer', ['OrderController', 'supprimer']);
+Flight::route('POST /commandes/@id:[0-9]+/supprimer-definitivement', ['OrderController', 'supprimerDefinitivement']);
 
 // Clients (CRUD : utilisateur et administrateur uniquement)
 Flight::route('GET /clients', ['CustomerController', 'lister']);
@@ -76,3 +83,8 @@ Flight::route('GET /clients/@id:[0-9]+', ['CustomerController', 'afficherDetail'
 Flight::route('GET /clients/@id:[0-9]+/modifier', ['CustomerController', 'afficherModification']);
 Flight::route('POST /clients/@id:[0-9]+/modifier', ['CustomerController', 'traiterModification']);
 Flight::route('POST /clients/@id:[0-9]+/supprimer', ['CustomerController', 'supprimer']);
+Flight::route('POST /clients/@id:[0-9]+/supprimer-definitivement', ['CustomerController', 'supprimerDefinitivement']);
+
+// Corbeille (administrateur uniquement)
+Flight::route('GET /corbeille', ['TrashController', 'index']);
+Flight::route('POST /corbeille/@entite:[a-z]+/@id:[0-9]+/restaurer', ['TrashController', 'restaurer']);
