@@ -16,6 +16,41 @@ if (!function_exists('formaterPrix')) {
     return number_format($num, $decimales, ',', ' ') . ' Ar';
   }
 }
+if (!function_exists('construireUrlListe')) {
+  function construireUrlListe($baseUrl, array $params = []) {
+    $filtresPropres = [];
+    foreach ($params as $cle => $val) {
+      if ($val !== null && $val !== '') {
+        $filtresPropres[$cle] = (string)$val;
+      }
+    }
+    if (empty($filtresPropres)) {
+      return $baseUrl;
+    }
+    return $baseUrl . '?' . http_build_query($filtresPropres);
+  }
+}
+if (!function_exists('lienTri')) {
+  function lienTri($baseUrl, $colonne, $libelle, $triActuel, $ordreActuel, array $filtres = []) {
+    $estActif = ($triActuel === $colonne);
+    if ($estActif) {
+      $prochainOrdre = ($ordreActuel === 'asc') ? 'desc' : 'asc';
+      $indicateur = ($ordreActuel === 'asc') ? '▲' : '▼';
+    } else {
+      $prochainOrdre = in_array($colonne, ['id', 'date', 'prix', 'total', 'stock'], true) ? 'desc' : 'asc';
+      $indicateur = '↕';
+    }
+    $url = construireUrlListe($baseUrl, array_merge($filtres, [
+      'tri' => $colonne,
+      'ordre' => $prochainOrdre,
+    ]));
+    $classeIndicateur = $estActif ? 'text-primary' : 'text-muted opacity-50';
+    return '<a href="' . echapper($url) . '" class="text-decoration-none text-dark d-inline-flex align-items-center gap-1">'
+      . '<span>' . echapper($libelle) . '</span>'
+      . '<span class="small ' . $classeIndicateur . '">' . $indicateur . '</span>'
+      . '</a>';
+  }
+}
 $uriActuelle = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $uHeader = $utilisateur ?? ($_SESSION['utilisateur'] ?? null);
 ?>

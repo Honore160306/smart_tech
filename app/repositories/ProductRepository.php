@@ -6,7 +6,7 @@ class ProductRepository {
     $this->pdo = $pdo;
   }
 
-  public function listerTous($idCategory = null) {
+  public function listerTous(array $criteres = []) {
     $sql = "
       SELECT
         p.id,
@@ -23,13 +23,48 @@ class ProductRepository {
       JOIN category c ON c.id = p.id_category
     ";
 
+    $conditions = [];
     $params = [];
+
+    $idCategory = $criteres['categorie'] ?? null;
     if ($idCategory !== null && (int)$idCategory > 0) {
-      $sql .= " WHERE p.id_category = ? ";
+      $conditions[] = "p.id_category = ?";
       $params[] = (int)$idCategory;
     }
 
-    $sql .= " ORDER BY p.id DESC";
+    $recherche = trim((string)($criteres['q'] ?? ''));
+    if ($recherche !== '') {
+      $echappeLike = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($recherche, 'UTF-8'));
+      $motif = '%' . $echappeLike . '%';
+      $conditions[] = "(
+        LOWER(p.nom) LIKE ? ESCAPE '\\'
+        OR LOWER(COALESCE(p.marque, '')) LIKE ? ESCAPE '\\'
+        OR LOWER(COALESCE(p.description, '')) LIKE ? ESCAPE '\\'
+        OR LOWER(c.nom) LIKE ? ESCAPE '\\'
+      )";
+      $params[] = $motif;
+      $params[] = $motif;
+      $params[] = $motif;
+      $params[] = $motif;
+    }
+
+    if (!empty($conditions)) {
+      $sql .= " WHERE " . implode(' AND ', $conditions);
+    }
+
+    $colonnesTri = [
+      'id' => 'p.id',
+      'nom' => 'LOWER(p.nom)',
+      'marque' => "LOWER(COALESCE(p.marque, ''))",
+      'categorie' => 'LOWER(c.nom)',
+      'prix' => 'p.prix',
+      'stock' => 'p.stock',
+    ];
+    $tri = (string)($criteres['tri'] ?? 'id');
+    $colonneSql = $colonnesTri[$tri] ?? $colonnesTri['id'];
+    $ordre = (strtolower((string)($criteres['ordre'] ?? 'desc')) === 'asc') ? 'ASC' : 'DESC';
+
+    $sql .= " ORDER BY {$colonneSql} {$ordre}, p.id DESC";
 
     $st = $this->pdo->prepare($sql);
     $st->execute($params);

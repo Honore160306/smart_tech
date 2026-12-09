@@ -47,7 +47,9 @@
         <p class="text-muted flex-grow-1">Consulter les commandes clients, leurs lignes et leur montant total.</p>
         <div class="d-flex gap-2">
           <a href="/commandes" class="btn btn-outline-primary">Voir les commandes</a>
-          <a href="/commandes/nouvelle" class="btn btn-primary">Nouvelle commande</a>
+          <?php if (!empty($peutCreerCommande)): ?>
+            <a href="/commandes/nouvelle" class="btn btn-primary">Nouvelle commande</a>
+          <?php endif; ?>
         </div>
       </div>
     </div>

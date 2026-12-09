@@ -6,7 +6,7 @@ class OrderRepository {
     $this->pdo = $pdo;
   }
 
-  public function lister($idUser = null) {
+  public function lister($idUser = null, array $criteres = []) {
     $sql = "
       SELECT o.id, o.date_commande, o.statut, o.total, o.id_user,
              c.nom AS client_nom, c.prenom AS client_prenom,
@@ -15,12 +15,67 @@ class OrderRepository {
       JOIN customer c ON c.id = o.id_customer
       JOIN user u ON u.id = o.id_user
     ";
+
+    $conditions = [];
     $params = [];
+
     if ($idUser !== null) {
-      $sql .= " WHERE o.id_user = ? ";
+      $conditions[] = "o.id_user = ?";
       $params[] = (int)$idUser;
     }
-    $sql .= " ORDER BY o.id DESC";
+
+    $statut = trim((string)($criteres['statut'] ?? ''));
+    if ($statut !== '' && in_array($statut, ['EN_ATTENTE', 'VALIDEE', 'LIVREE', 'ANNULEE'], true)) {
+      $conditions[] = "o.statut = ?";
+      $params[] = $statut;
+    }
+
+    $dateDebut = trim((string)($criteres['date_debut'] ?? ''));
+    if ($dateDebut !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateDebut)) {
+      $conditions[] = "date(o.date_commande) >= ?";
+      $params[] = $dateDebut;
+    }
+
+    $dateFin = trim((string)($criteres['date_fin'] ?? ''));
+    if ($dateFin !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateFin)) {
+      $conditions[] = "date(o.date_commande) <= ?";
+      $params[] = $dateFin;
+    }
+
+    $recherche = trim((string)($criteres['q'] ?? ''));
+    if ($recherche !== '') {
+      $echappeLike = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($recherche, 'UTF-8'));
+      $motif = '%' . $echappeLike . '%';
+      $conditions[] = "(
+        CAST(o.id AS TEXT) LIKE ? ESCAPE '\\'
+        OR LOWER(c.nom || ' ' || COALESCE(c.prenom, '')) LIKE ? ESCAPE '\\'
+        OR LOWER(COALESCE(c.prenom, '') || ' ' || c.nom) LIKE ? ESCAPE '\\'
+        OR LOWER(u.nom || ' ' || COALESCE(u.prenom, '')) LIKE ? ESCAPE '\\'
+        OR LOWER(COALESCE(u.prenom, '') || ' ' || u.nom) LIKE ? ESCAPE '\\'
+        OR LOWER(o.statut) LIKE ? ESCAPE '\\'
+      )";
+      for ($i = 0; $i < 6; $i++) {
+        $params[] = $motif;
+      }
+    }
+
+    if (!empty($conditions)) {
+      $sql .= " WHERE " . implode(' AND ', $conditions);
+    }
+
+    $colonnesTri = [
+      'id' => 'o.id',
+      'date' => 'o.date_commande',
+      'client' => "LOWER(c.nom || ' ' || COALESCE(c.prenom, ''))",
+      'employe' => "LOWER(u.nom || ' ' || COALESCE(u.prenom, ''))",
+      'statut' => 'o.statut',
+      'total' => 'o.total',
+    ];
+    $tri = (string)($criteres['tri'] ?? 'id');
+    $colonneSql = $colonnesTri[$tri] ?? $colonnesTri['id'];
+    $ordre = (strtolower((string)($criteres['ordre'] ?? 'desc')) === 'asc') ? 'ASC' : 'DESC';
+
+    $sql .= " ORDER BY {$colonneSql} {$ordre}, o.id DESC";
 
     $st = $this->pdo->prepare($sql);
     $st->execute($params);

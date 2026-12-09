@@ -15,8 +15,23 @@ class ProductController {
     $categorieActive = ($catParam !== null && ctype_digit((string)$catParam) && (int)$catParam > 0)
       ? (int)$catParam
       : null;
+    $recherche = trim((string)($req->query->q ?? ''));
 
-    $produits = $prodRepo->listerTous($categorieActive);
+    $trisAutorises = ['id', 'nom', 'marque', 'categorie', 'prix', 'stock'];
+    $tri = (string)($req->query->tri ?? 'id');
+    if (!in_array($tri, $trisAutorises, true)) {
+      $tri = 'id';
+    }
+    $ordre = (strtolower((string)($req->query->ordre ?? 'desc')) === 'asc') ? 'asc' : 'desc';
+
+    $criteres = [
+      'categorie' => $categorieActive,
+      'q' => $recherche,
+      'tri' => $tri,
+      'ordre' => $ordre,
+    ];
+
+    $produits = $prodRepo->listerTous($criteres);
     $categories = $catRepo->listerToutes();
 
     Flight::render('products/index', [
@@ -24,6 +39,13 @@ class ProductController {
       'produits' => $produits,
       'categories' => $categories,
       'categorieActive' => $categorieActive,
+      'filtres' => [
+        'q' => $recherche,
+        'categorie' => $categorieActive !== null ? (string)$categorieActive : '',
+      ],
+      'tri' => $tri,
+      'ordre' => $ordre,
+      'filtresActifs' => ($recherche !== '' || $categorieActive !== null),
       'peutEditer' => AuthService::peutGererProduits(),
       'flash' => AuthService::recupererFlash(),
       'utilisateur' => AuthService::utilisateurConnecte()

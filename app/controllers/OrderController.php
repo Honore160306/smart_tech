@@ -10,11 +10,57 @@ class OrderController {
     $estGestionnaire = AuthService::aRole(['GESTIONNAIRE', 'ADMINISTRATEUR']);
     $repo = new OrderRepository(Flight::db());
 
-    $commandes = $repo->lister($estGestionnaire ? null : (int)$u['id']);
+    $req = Flight::request();
+    $statutsAutorises = ['EN_ATTENTE', 'VALIDEE', 'LIVREE', 'ANNULEE'];
+    $statut = trim((string)($req->query->statut ?? ''));
+    if (!in_array($statut, $statutsAutorises, true)) {
+      $statut = '';
+    }
+
+    $dateDebut = trim((string)($req->query->date_debut ?? ''));
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateDebut)) {
+      $dateDebut = '';
+    }
+
+    $dateFin = trim((string)($req->query->date_fin ?? ''));
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateFin)) {
+      $dateFin = '';
+    }
+
+    $recherche = trim((string)($req->query->q ?? ''));
+
+    $trisAutorises = ['id', 'date', 'client', 'employe', 'statut', 'total'];
+    $tri = (string)($req->query->tri ?? 'id');
+    if (!in_array($tri, $trisAutorises, true)) {
+      $tri = 'id';
+    }
+    $ordre = (strtolower((string)($req->query->ordre ?? 'desc')) === 'asc') ? 'asc' : 'desc';
+
+    $criteres = [
+      'q' => $recherche,
+      'statut' => $statut,
+      'date_debut' => $dateDebut,
+      'date_fin' => $dateFin,
+      'tri' => $tri,
+      'ordre' => $ordre,
+    ];
+
+    $commandes = $repo->lister($estGestionnaire ? null : (int)$u['id'], $criteres);
 
     Flight::render('orders/index', [
       'titre' => 'Commandes - SmartTech',
       'commandes' => $commandes,
+      'filtres' => [
+        'q' => $recherche,
+        'statut' => $statut,
+        'date_debut' => $dateDebut,
+        'date_fin' => $dateFin,
+      ],
+      'statutsDisponibles' => $statutsAutorises,
+      'tri' => $tri,
+      'ordre' => $ordre,
+      'filtresActifs' => ($recherche !== '' || $statut !== '' || $dateDebut !== '' || $dateFin !== ''),
+      'peutCreer' => !AuthService::aRole(['GESTIONNAIRE']),
       'utilisateur' => $u,
       'flash' => AuthService::recupererFlash()
     ]);
@@ -41,8 +87,9 @@ class OrderController {
     }
 
     $estProprietaire = ((int)$commande['id_user'] === (int)$u['id']);
-    $peutModifier = ($commande['statut'] === 'EN_ATTENTE') && ($estGestionnaire || $estProprietaire);
-    $peutChangerStatut = ($estGestionnaire || $estProprietaire);
+    $estSeulementGestionnaire = AuthService::aRole(['GESTIONNAIRE']);
+    $peutModifier = ($commande['statut'] === 'EN_ATTENTE') && !$estSeulementGestionnaire && ($estGestionnaire || $estProprietaire);
+    $peutChangerStatut = !$estSeulementGestionnaire && ($estGestionnaire || $estProprietaire);
 
     Flight::render('orders/show', [
       'titre' => 'Commande #' . (int)$commande['id'] . ' - SmartTech',
@@ -57,8 +104,19 @@ class OrderController {
     ]);
   }
 
-  public static function afficherCreation() {
+  private static function verifierDroitCreationCommande() {
     if (!AuthService::exigerConnexion()) {
+      return false;
+    }
+    if (AuthService::aRole(['GESTIONNAIRE'])) {
+      AuthService::rendreErreur(403, 'Accès refusé (403)', "Un gestionnaire ne peut pas ajouter une commande.");
+      return false;
+    }
+    return true;
+  }
+
+  public static function afficherCreation() {
+    if (!self::verifierDroitCreationCommande()) {
       return;
     }
 
@@ -79,7 +137,7 @@ class OrderController {
   }
 
   public static function traiterCreation() {
-    if (!AuthService::exigerConnexion()) {
+    if (!self::verifierDroitCreationCommande()) {
       return;
     }
 
@@ -159,6 +217,10 @@ class OrderController {
 
   private static function chargerCommandeEditable($id) {
     if (!AuthService::exigerConnexion()) {
+      return null;
+    }
+    if (AuthService::aRole(['GESTIONNAIRE'])) {
+      AuthService::rendreErreur(403, 'Accès refusé (403)', "Un gestionnaire ne peut pas modifier une commande.");
       return null;
     }
     $u = AuthService::utilisateurConnecte();
@@ -255,8 +317,12 @@ class OrderController {
         return;
       }
     } else {
-      $estGestionnaire = AuthService::aRole(['GESTIONNAIRE', 'ADMINISTRATEUR']);
-      if (!$estGestionnaire && (int)$commande['id_user'] !== (int)$u['id']) {
+      if (AuthService::aRole(['GESTIONNAIRE'])) {
+        AuthService::rendreErreur(403, 'Accès refusé (403)', "Un gestionnaire peut uniquement annuler une commande.");
+        return;
+      }
+      $estAdmin = AuthService::aRole(['ADMINISTRATEUR']);
+      if (!$estAdmin && (int)$commande['id_user'] !== (int)$u['id']) {
         AuthService::rendreErreur(403, 'Accès refusé (403)', "Vous ne pouvez modifier que vos propres commandes.");
         return;
       }

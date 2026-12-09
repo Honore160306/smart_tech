@@ -35,6 +35,7 @@ Flight::route('GET /accueil', function () {
     'titre' => 'Accueil - SmartTech',
     'utilisateur' => AuthService::utilisateurConnecte(),
     'peutEditer' => AuthService::peutGererProduits(),
+    'peutCreerCommande' => !AuthService::aRole(['GESTIONNAIRE']),
     'flash' => AuthService::recupererFlash()
   ]);
 });

@@ -1,4 +1,10 @@
-<?php require __DIR__ . '/../partials/header.php'; ?>
+<?php
+$filtres = $filtres ?? ['q' => '', 'categorie' => ''];
+$tri = $tri ?? 'id';
+$ordre = $ordre ?? 'desc';
+$filtresActifs = $filtresActifs ?? false;
+require __DIR__ . '/../partials/header.php';
+?>
 
 <nav aria-label="breadcrumb" class="mb-3">
   <ol class="breadcrumb">
@@ -12,8 +18,8 @@
     <h1 class="h3 mb-1">Liste des produits</h1>
     <p class="text-muted mb-0">
       <?= count($produits) ?> produit(s) affiché(s)
-      <?php if ($categorieActive !== null): ?>
-        — <a href="/produits">Afficher toutes les catégories</a>
+      <?php if ($filtresActifs): ?>
+        — <a href="/produits">Réinitialiser les filtres</a>
       <?php endif; ?>
     </p>
   </div>
@@ -25,26 +31,56 @@
   </div>
 </div>
 
-<?php if (!empty($categories)): ?>
-  <div class="mb-3 d-flex flex-wrap gap-1">
-    <a href="/produits" class="btn btn-sm <?= ($categorieActive === null) ? 'btn-dark' : 'btn-outline-secondary' ?>">
-      Toutes
-    </a>
-    <?php foreach ($categories as $cat): ?>
-      <a href="/produits?categorie=<?= (int)$cat['id'] ?>"
-         class="btn btn-sm <?= ($categorieActive === (int)$cat['id']) ? 'btn-dark' : 'btn-outline-secondary' ?>">
-        <?= echapper($cat['nom']) ?>
-      </a>
-    <?php endforeach; ?>
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <form method="get" action="/produits" data-filter-form class="row g-2 align-items-end">
+      <input type="hidden" name="tri" value="<?= echapper($tri) ?>">
+      <input type="hidden" name="ordre" value="<?= echapper($ordre) ?>">
+
+      <div class="col-md-5">
+        <label for="recherche-produits" class="form-label small text-muted mb-1">Rechercher</label>
+        <input id="recherche-produits" name="q" type="search"
+               class="form-control"
+               placeholder="Nom, marque, description ou catégorie..."
+               value="<?= echapper($filtres['q'] ?? '') ?>"
+               data-debounce-search
+               data-debounce-ms="350">
+      </div>
+
+      <div class="col-md-4">
+        <label for="filtre-categorie" class="form-label small text-muted mb-1">Catégorie</label>
+        <select id="filtre-categorie" name="categorie" class="form-select" data-auto-submit>
+          <option value="">Toutes les catégories</option>
+          <?php foreach ($categories as $cat): ?>
+            <option value="<?= (int)$cat['id'] ?>" <?= ((string)$categorieActive === (string)$cat['id']) ? 'selected' : '' ?>>
+              <?= echapper($cat['nom']) ?>
+            </option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">Filtrer</button>
+        <?php if ($filtresActifs || $tri !== 'id' || $ordre !== 'desc'): ?>
+          <a href="/produits" class="btn btn-outline-secondary">Réinitialiser</a>
+        <?php endif; ?>
+      </div>
+    </form>
   </div>
-<?php endif; ?>
+</div>
 
 <?php if (empty($produits)): ?>
   <div class="card shadow-sm">
     <div class="card-body text-center py-5">
-      <p class="text-muted mb-3">Aucun produit enregistré pour le moment.</p>
-      <?php if (!empty($peutEditer)): ?>
-        <a href="/produits/nouveau" class="btn btn-primary">Ajouter un premier produit</a>
+      <?php if ($filtresActifs): ?>
+        <h2 class="h5 mb-2">Aucun résultat trouvé</h2>
+        <p class="text-muted mb-3">Aucun produit ne correspond à votre recherche ou à la catégorie sélectionnée.</p>
+        <a href="/produits" class="btn btn-outline-primary">Réinitialiser la recherche et les filtres</a>
+      <?php else: ?>
+        <p class="text-muted mb-3">Aucun produit enregistré pour le moment.</p>
+        <?php if (!empty($peutEditer)): ?>
+          <a href="/produits/nouveau" class="btn btn-primary">Ajouter un premier produit</a>
+        <?php endif; ?>
       <?php endif; ?>
     </div>
   </div>
@@ -54,12 +90,12 @@
       <table class="table table-hover align-middle mb-0">
         <thead class="table-light">
           <tr>
-            <th>#</th>
-            <th>Produit</th>
-            <th>Marque</th>
-            <th>Catégorie</th>
-            <th class="text-end">Prix</th>
-            <th class="text-center">Stock</th>
+            <th><?= lienTri('/produits', 'id', '#', $tri, $ordre, $filtres) ?></th>
+            <th><?= lienTri('/produits', 'nom', 'Produit', $tri, $ordre, $filtres) ?></th>
+            <th><?= lienTri('/produits', 'marque', 'Marque', $tri, $ordre, $filtres) ?></th>
+            <th><?= lienTri('/produits', 'categorie', 'Catégorie', $tri, $ordre, $filtres) ?></th>
+            <th class="text-end"><?= lienTri('/produits', 'prix', 'Prix', $tri, $ordre, $filtres) ?></th>
+            <th class="text-center"><?= lienTri('/produits', 'stock', 'Stock', $tri, $ordre, $filtres) ?></th>
             <th class="text-end">Actions</th>
           </tr>
         </thead>
@@ -106,5 +142,7 @@
     </div>
   </div>
 <?php endif; ?>
+
+<script src="/js/liste-filtres.js" defer></script>
 
 <?php require __DIR__ . '/../partials/footer.php'; ?>
