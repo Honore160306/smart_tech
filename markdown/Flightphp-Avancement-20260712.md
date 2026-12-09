@@ -116,15 +116,15 @@
 ## Étape 6 : Première entité de bout en bout (clients)
 
 
-| Fonction                                               | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| -------------------------------------------------------- | ------ | ------ | ------------------------------------------ |
-| Liste                                                  | [ ]  | …   | …                                       |
-| Pagination                                             | [ ]  | …   | …                                       |
-| Détail                                                | [ ]  | …   | …                                       |
-| Page 404 pour un identifiant inexistant                | [ ]  | …   | …                                       |
-| Formulaire de création avec validation côté serveur | [ ]  | …   | …                                       |
-| Modification                                           | [ ]  | …   | …                                       |
-| Suppression avec confirmation                          | [ ]  | …   | …                                       |
+| Fonction                                               | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| -------------------------------------------------------- | ------ | ------------ | ------------------------------------------ |
+| Liste                                                  | [ x] | 09/12/2026 | 4090                                     |
+| Pagination                                             | [x]  | 09/12/2026 | 4090                                     |
+| Détail                                                | [x]  | 09/12/2026 | 4090                                     |
+| Page 404 pour un identifiant inexistant                | [x]  | 09/12/2026 | 4090                                     |
+| Formulaire de création avec validation côté serveur | [x]  | 09/12/2026 | 4090                                     |
+| Modification                                           | [x]  | 09/12/2026 | 4090                                     |
+| Suppression avec confirmation                          | [x]  | 09/12/2026 | 4090                                     |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -185,10 +185,10 @@ Une ligne par séance de travail.
 ## Répartition globale du travail
 
 
-| Membre   | Principales contributions                    |
-| ---------- | ---------------------------------------------- |
-| Membre 1 | Authentification et rôles                   |
-| Membre 2 | Première entité de bout en bout (clients)  |
+| Membre   | Principales contributions                   |
+| ---------- | --------------------------------------------- |
+| Membre 1 | Authentification et rôles                  |
+| Membre 2 | Première entité de bout en bout (clients) |
 
 ---
 
