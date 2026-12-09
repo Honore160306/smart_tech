@@ -6,23 +6,7 @@ class ProductRepository {
     $this->pdo = $pdo;
   }
 
-  public function listerTous(array $criteres = []) {
-    $sql = "
-      SELECT
-        p.id,
-        p.nom,
-        p.description,
-        p.marque,
-        p.prix,
-        p.stock,
-        p.image,
-        p.date_ajout,
-        p.id_category,
-        c.nom AS category_nom
-      FROM product p
-      JOIN category c ON c.id = p.id_category
-    ";
-
+  private function construireFiltresSql(array $criteres) {
     $conditions = [];
     $params = [];
 
@@ -42,16 +26,16 @@ class ProductRepository {
         OR LOWER(COALESCE(p.description, '')) LIKE ? ESCAPE '\\'
         OR LOWER(c.nom) LIKE ? ESCAPE '\\'
       )";
-      $params[] = $motif;
-      $params[] = $motif;
-      $params[] = $motif;
-      $params[] = $motif;
+      for ($i = 0; $i < 4; $i++) {
+        $params[] = $motif;
+      }
     }
 
-    if (!empty($conditions)) {
-      $sql .= " WHERE " . implode(' AND ', $conditions);
-    }
+    $whereSql = !empty($conditions) ? (" WHERE " . implode(' AND ', $conditions)) : '';
+    return [$whereSql, $params];
+  }
 
+  private function construireOrderBySql(array $criteres) {
     $colonnesTri = [
       'id' => 'p.id',
       'nom' => 'LOWER(p.nom)',
@@ -63,12 +47,86 @@ class ProductRepository {
     $tri = (string)($criteres['tri'] ?? 'id');
     $colonneSql = $colonnesTri[$tri] ?? $colonnesTri['id'];
     $ordre = (strtolower((string)($criteres['ordre'] ?? 'desc')) === 'asc') ? 'ASC' : 'DESC';
+    return " ORDER BY {$colonneSql} {$ordre}, p.id DESC";
+  }
 
-    $sql .= " ORDER BY {$colonneSql} {$ordre}, p.id DESC";
+  public function listerTous(array $criteres = []) {
+    [$whereSql, $params] = $this->construireFiltresSql($criteres);
+    $orderSql = $this->construireOrderBySql($criteres);
+
+    $sql = "
+      SELECT
+        p.id,
+        p.nom,
+        p.description,
+        p.marque,
+        p.prix,
+        p.stock,
+        p.image,
+        p.date_ajout,
+        p.id_category,
+        c.nom AS category_nom
+      FROM product p
+      JOIN category c ON c.id = p.id_category
+      {$whereSql}
+      {$orderSql}
+    ";
 
     $st = $this->pdo->prepare($sql);
     $st->execute($params);
     return $st->fetchAll();
+  }
+
+  public function listerPagine(array $criteres = [], $page = 1, $parPage = 5) {
+    [$whereSql, $params] = $this->construireFiltresSql($criteres);
+    $orderSql = $this->construireOrderBySql($criteres);
+
+    $stCount = $this->pdo->prepare("
+      SELECT COUNT(*)
+      FROM product p
+      JOIN category c ON c.id = p.id_category
+      {$whereSql}
+    ");
+    $stCount->execute($params);
+    $total = (int)$stCount->fetchColumn();
+
+    $meta = Paginator::paginer($total, $page, $parPage);
+
+    $sql = "
+      SELECT
+        p.id,
+        p.nom,
+        p.description,
+        p.marque,
+        p.prix,
+        p.stock,
+        p.image,
+        p.date_ajout,
+        p.id_category,
+        c.nom AS category_nom
+      FROM product p
+      JOIN category c ON c.id = p.id_category
+      {$whereSql}
+      {$orderSql}
+      LIMIT ? OFFSET ?
+    ";
+
+    $st = $this->pdo->prepare($sql);
+    $idx = 1;
+    foreach ($params as $p) {
+      $st->bindValue($idx++, $p);
+    }
+    $st->bindValue($idx++, (int)$meta['parPage'], PDO::PARAM_INT);
+    $st->bindValue($idx++, (int)$meta['offset'], PDO::PARAM_INT);
+    $st->execute();
+
+    return [
+      'items' => $st->fetchAll(),
+      'total' => $meta['total'],
+      'page' => $meta['page'],
+      'parPage' => $meta['parPage'],
+      'totalPages' => $meta['totalPages'],
+    ];
   }
 
   public function trouverParId($id) {

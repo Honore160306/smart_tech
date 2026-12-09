@@ -68,6 +68,9 @@ $uHeader = $utilisateur ?? ($_SESSION['utilisateur'] ?? null);
     <a class="navbar-brand fw-bold" href="/accueil">SmartTech</a>
     <div class="navbar-nav me-auto">
       <a class="nav-link <?= ($uriActuelle === '/accueil') ? 'active' : '' ?>" href="/accueil">Accueil</a>
+      <?php if (class_exists('AuthService') && AuthService::peutGererClients()): ?>
+        <a class="nav-link <?= (strpos($uriActuelle, '/clients') === 0) ? 'active' : '' ?>" href="/clients">Clients</a>
+      <?php endif; ?>
       <a class="nav-link <?= (strpos($uriActuelle, '/produits') === 0) ? 'active' : '' ?>" href="/produits">Produits</a>
       <a class="nav-link <?= (strpos($uriActuelle, '/categories') === 0) ? 'active' : '' ?>" href="/categories">Catégories</a>
       <a class="nav-link <?= (strpos($uriActuelle, '/commandes') === 0) ? 'active' : '' ?>" href="/commandes">Commandes</a>

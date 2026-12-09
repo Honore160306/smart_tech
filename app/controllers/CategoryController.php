@@ -7,11 +7,13 @@ class CategoryController {
     }
 
     $catRepo = new CategoryRepository(Flight::db());
-    $categories = $catRepo->listerToutes();
+    $page = Paginator::lirePage(Flight::request()->query->page ?? null);
+    $resultat = $catRepo->listerPagine($page, 5);
 
     Flight::render('categories/index', [
       'titre' => 'Catégories - SmartTech',
-      'categories' => $categories,
+      'categories' => $resultat['items'],
+      'pagination' => $resultat,
       'peutEditer' => AuthService::peutGererProduits(),
       'values' => ['nom' => ''],
       'errors' => ['nom' => ''],
@@ -44,10 +46,11 @@ class CategoryController {
     }
 
     AuthService::definirStatut(422);
-    $categories = $catRepo->listerToutes();
+    $resultat = $catRepo->listerPagine(1, 5);
     Flight::render('categories/index', [
       'titre' => 'Catégories - SmartTech',
-      'categories' => $categories,
+      'categories' => $resultat['items'],
+      'pagination' => $resultat,
       'peutEditer' => true,
       'values' => $res['values'],
       'errors' => $res['errors'],

@@ -4,6 +4,7 @@ $statutsDisponibles = $statutsDisponibles ?? ['EN_ATTENTE', 'VALIDEE', 'LIVREE',
 $tri = $tri ?? 'id';
 $ordre = $ordre ?? 'desc';
 $filtresActifs = $filtresActifs ?? false;
+$pagination = $pagination ?? ['total' => count($commandes), 'page' => 1, 'parPage' => 5, 'totalPages' => 1];
 $badgesStatut = [
   'EN_ATTENTE' => 'bg-warning text-dark',
   'VALIDEE' => 'bg-primary',
@@ -24,7 +25,7 @@ require __DIR__ . '/../partials/header.php';
   <div>
     <h1 class="h3 mb-1">Liste des commandes</h1>
     <p class="text-muted mb-0">
-      <?= count($commandes) ?> commande(s) affichée(s)
+      <?= (int)$pagination['total'] ?> commande(s) trouvée(s)
       <?php if ($filtresActifs): ?>
         — <a href="/commandes">Réinitialiser les filtres</a>
       <?php endif; ?>
@@ -141,6 +142,12 @@ require __DIR__ . '/../partials/header.php';
       </table>
     </div>
   </div>
+
+  <?php
+    $paginationBaseUrl = '/commandes';
+    $paginationParams = array_merge($filtres, ['tri' => $tri, 'ordre' => $ordre]);
+    require __DIR__ . '/../partials/pagination.php';
+  ?>
 <?php endif; ?>
 
 <script src="/js/liste-filtres.js" defer></script>

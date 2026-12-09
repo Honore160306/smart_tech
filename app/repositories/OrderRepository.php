@@ -6,16 +6,7 @@ class OrderRepository {
     $this->pdo = $pdo;
   }
 
-  public function lister($idUser = null, array $criteres = []) {
-    $sql = "
-      SELECT o.id, o.date_commande, o.statut, o.total, o.id_user,
-             c.nom AS client_nom, c.prenom AS client_prenom,
-             u.nom AS user_nom, u.prenom AS user_prenom
-      FROM orders o
-      JOIN customer c ON c.id = o.id_customer
-      JOIN user u ON u.id = o.id_user
-    ";
-
+  private function construireFiltresSql($idUser, array $criteres) {
     $conditions = [];
     $params = [];
 
@@ -59,10 +50,11 @@ class OrderRepository {
       }
     }
 
-    if (!empty($conditions)) {
-      $sql .= " WHERE " . implode(' AND ', $conditions);
-    }
+    $whereSql = !empty($conditions) ? (" WHERE " . implode(' AND ', $conditions)) : '';
+    return [$whereSql, $params];
+  }
 
+  private function construireOrderBySql(array $criteres) {
     $colonnesTri = [
       'id' => 'o.id',
       'date' => 'o.date_commande',
@@ -74,12 +66,73 @@ class OrderRepository {
     $tri = (string)($criteres['tri'] ?? 'id');
     $colonneSql = $colonnesTri[$tri] ?? $colonnesTri['id'];
     $ordre = (strtolower((string)($criteres['ordre'] ?? 'desc')) === 'asc') ? 'ASC' : 'DESC';
+    return " ORDER BY {$colonneSql} {$ordre}, o.id DESC";
+  }
 
-    $sql .= " ORDER BY {$colonneSql} {$ordre}, o.id DESC";
+  public function lister($idUser = null, array $criteres = []) {
+    [$whereSql, $params] = $this->construireFiltresSql($idUser, $criteres);
+    $orderSql = $this->construireOrderBySql($criteres);
+
+    $sql = "
+      SELECT o.id, o.date_commande, o.statut, o.total, o.id_user,
+             c.nom AS client_nom, c.prenom AS client_prenom,
+             u.nom AS user_nom, u.prenom AS user_prenom
+      FROM orders o
+      JOIN customer c ON c.id = o.id_customer
+      JOIN user u ON u.id = o.id_user
+      {$whereSql}
+      {$orderSql}
+    ";
 
     $st = $this->pdo->prepare($sql);
     $st->execute($params);
     return $st->fetchAll();
+  }
+
+  public function listerPagine($idUser = null, array $criteres = [], $page = 1, $parPage = 5) {
+    [$whereSql, $params] = $this->construireFiltresSql($idUser, $criteres);
+    $orderSql = $this->construireOrderBySql($criteres);
+
+    $stCount = $this->pdo->prepare("
+      SELECT COUNT(*)
+      FROM orders o
+      JOIN customer c ON c.id = o.id_customer
+      JOIN user u ON u.id = o.id_user
+      {$whereSql}
+    ");
+    $stCount->execute($params);
+    $total = (int)$stCount->fetchColumn();
+
+    $meta = Paginator::paginer($total, $page, $parPage);
+
+    $sql = "
+      SELECT o.id, o.date_commande, o.statut, o.total, o.id_user,
+             c.nom AS client_nom, c.prenom AS client_prenom,
+             u.nom AS user_nom, u.prenom AS user_prenom
+      FROM orders o
+      JOIN customer c ON c.id = o.id_customer
+      JOIN user u ON u.id = o.id_user
+      {$whereSql}
+      {$orderSql}
+      LIMIT ? OFFSET ?
+    ";
+
+    $st = $this->pdo->prepare($sql);
+    $idx = 1;
+    foreach ($params as $p) {
+      $st->bindValue($idx++, $p);
+    }
+    $st->bindValue($idx++, (int)$meta['parPage'], PDO::PARAM_INT);
+    $st->bindValue($idx++, (int)$meta['offset'], PDO::PARAM_INT);
+    $st->execute();
+
+    return [
+      'items' => $st->fetchAll(),
+      'total' => $meta['total'],
+      'page' => $meta['page'],
+      'parPage' => $meta['parPage'],
+      'totalPages' => $meta['totalPages'],
+    ];
   }
 
   public function trouverParId($id) {

@@ -31,12 +31,14 @@ class ProductController {
       'ordre' => $ordre,
     ];
 
-    $produits = $prodRepo->listerTous($criteres);
+    $page = Paginator::lirePage($req->query->page ?? null);
+    $resultat = $prodRepo->listerPagine($criteres, $page, 5);
     $categories = $catRepo->listerToutes();
 
     Flight::render('products/index', [
       'titre' => 'Produits - SmartTech',
-      'produits' => $produits,
+      'produits' => $resultat['items'],
+      'pagination' => $resultat,
       'categories' => $categories,
       'categorieActive' => $categorieActive,
       'filtres' => [

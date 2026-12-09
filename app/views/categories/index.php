@@ -1,4 +1,7 @@
-<?php require __DIR__ . '/../partials/header.php'; ?>
+<?php
+$pagination = $pagination ?? ['total' => count($categories), 'page' => 1, 'parPage' => 5, 'totalPages' => 1];
+require __DIR__ . '/../partials/header.php';
+?>
 
 <nav aria-label="breadcrumb" class="mb-3">
   <ol class="breadcrumb">
@@ -51,6 +54,12 @@
         </div>
       <?php endif; ?>
     </div>
+
+    <?php
+      $paginationBaseUrl = '/categories';
+      $paginationParams = [];
+      require __DIR__ . '/../partials/pagination.php';
+    ?>
   </div>
 
   <?php if (!empty($peutEditer)): ?>

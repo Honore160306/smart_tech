@@ -182,4 +182,69 @@ class Validator {
       'values' => $valeurs
     ];
   }
+
+  public static function validerClient(array $entrees) {
+    $erreurs = [
+      'nom' => '',
+      'prenom' => '',
+      'email' => '',
+      'telephone' => '',
+      'adresse' => '',
+    ];
+
+    $valeurs = [
+      'nom' => trim((string)($entrees['nom'] ?? '')),
+      'prenom' => trim((string)($entrees['prenom'] ?? '')),
+      'email' => trim((string)($entrees['email'] ?? '')),
+      'telephone' => self::nettoyerTelephone($entrees['telephone'] ?? ''),
+      'adresse' => trim((string)($entrees['adresse'] ?? '')),
+    ];
+
+    if ($valeurs['nom'] === '') {
+      $erreurs['nom'] = "Le nom est obligatoire.";
+    } elseif (mb_strlen($valeurs['nom']) < 2 || mb_strlen($valeurs['nom']) > 100) {
+      $erreurs['nom'] = "Le nom doit contenir entre 2 et 100 caractères.";
+    }
+
+    if ($valeurs['prenom'] === '') {
+      $erreurs['prenom'] = "Le prénom est obligatoire.";
+    } elseif (mb_strlen($valeurs['prenom']) < 2 || mb_strlen($valeurs['prenom']) > 100) {
+      $erreurs['prenom'] = "Le prénom doit contenir entre 2 et 100 caractères.";
+    }
+
+    if ($valeurs['email'] === '') {
+      $erreurs['email'] = "L'email est obligatoire.";
+    } elseif (!filter_var($valeurs['email'], FILTER_VALIDATE_EMAIL) || mb_strlen($valeurs['email']) > 150) {
+      $erreurs['email'] = "L'email n'est pas valide (ex: nom@domaine.com).";
+    }
+
+    $tel = $valeurs['telephone'];
+    if ($tel === '') {
+      $erreurs['telephone'] = "Le téléphone est obligatoire.";
+    } elseif (strlen($tel) < 8 || strlen($tel) > 15) {
+      $erreurs['telephone'] = "Le téléphone doit contenir entre 8 et 15 chiffres.";
+    } elseif (!preg_match('/^[0-9]+$/', $tel)) {
+      $erreurs['telephone'] = "Le téléphone ne doit contenir que des chiffres.";
+    }
+
+    if ($valeurs['adresse'] === '') {
+      $erreurs['adresse'] = "L'adresse est obligatoire.";
+    } elseif (mb_strlen($valeurs['adresse']) < 3 || mb_strlen($valeurs['adresse']) > 255) {
+      $erreurs['adresse'] = "L'adresse doit contenir entre 3 et 255 caractères.";
+    }
+
+    $ok = true;
+    foreach ($erreurs as $msg) {
+      if ($msg !== '') {
+        $ok = false;
+        break;
+      }
+    }
+
+    return [
+      'ok' => $ok,
+      'errors' => $erreurs,
+      'values' => $valeurs,
+    ];
+  }
 }

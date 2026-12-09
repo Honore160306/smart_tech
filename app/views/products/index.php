@@ -3,6 +3,7 @@ $filtres = $filtres ?? ['q' => '', 'categorie' => ''];
 $tri = $tri ?? 'id';
 $ordre = $ordre ?? 'desc';
 $filtresActifs = $filtresActifs ?? false;
+$pagination = $pagination ?? ['total' => count($produits), 'page' => 1, 'parPage' => 5, 'totalPages' => 1];
 require __DIR__ . '/../partials/header.php';
 ?>
 
@@ -17,7 +18,7 @@ require __DIR__ . '/../partials/header.php';
   <div>
     <h1 class="h3 mb-1">Liste des produits</h1>
     <p class="text-muted mb-0">
-      <?= count($produits) ?> produit(s) affiché(s)
+      <?= (int)$pagination['total'] ?> produit(s) trouvé(s)
       <?php if ($filtresActifs): ?>
         — <a href="/produits">Réinitialiser les filtres</a>
       <?php endif; ?>
@@ -141,6 +142,12 @@ require __DIR__ . '/../partials/header.php';
       </table>
     </div>
   </div>
+
+  <?php
+    $paginationBaseUrl = '/produits';
+    $paginationParams = array_merge($filtres, ['tri' => $tri, 'ordre' => $ordre]);
+    require __DIR__ . '/../partials/pagination.php';
+  ?>
 <?php endif; ?>
 
 <script src="/js/liste-filtres.js" defer></script>

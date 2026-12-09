@@ -3,13 +3,16 @@ require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/CategoryController.php';
 require_once __DIR__ . '/controllers/OrderController.php';
+require_once __DIR__ . '/controllers/CustomerController.php';
 require_once __DIR__ . '/services/AuthService.php';
+require_once __DIR__ . '/services/Paginator.php';
 require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/services/UserService.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
 require_once __DIR__ . '/repositories/CategoryRepository.php';
 require_once __DIR__ . '/repositories/ProductRepository.php';
 require_once __DIR__ . '/repositories/OrderRepository.php';
+require_once __DIR__ . '/repositories/CustomerRepository.php';
 
 Flight::route('GET /', function () {
   if (AuthService::estConnecte()) {
@@ -36,6 +39,7 @@ Flight::route('GET /accueil', function () {
     'utilisateur' => AuthService::utilisateurConnecte(),
     'peutEditer' => AuthService::peutGererProduits(),
     'peutCreerCommande' => !AuthService::aRole(['GESTIONNAIRE']),
+    'peutGererClients' => AuthService::peutGererClients(),
     'flash' => AuthService::recupererFlash()
   ]);
 });
@@ -63,3 +67,12 @@ Flight::route('POST /commandes/@id:[0-9]+/lignes/ajouter', ['OrderController', '
 Flight::route('POST /commandes/@id:[0-9]+/lignes/@idLigne:[0-9]+/modifier', ['OrderController', 'modifierLigne']);
 Flight::route('POST /commandes/@id:[0-9]+/lignes/@idLigne:[0-9]+/supprimer', ['OrderController', 'supprimerLigne']);
 Flight::route('POST /commandes/@id:[0-9]+/statut', ['OrderController', 'changerStatut']);
+
+// Clients (CRUD : utilisateur et administrateur uniquement)
+Flight::route('GET /clients', ['CustomerController', 'lister']);
+Flight::route('GET /clients/nouveau', ['CustomerController', 'afficherCreation']);
+Flight::route('POST /clients/nouveau', ['CustomerController', 'traiterCreation']);
+Flight::route('GET /clients/@id:[0-9]+', ['CustomerController', 'afficherDetail']);
+Flight::route('GET /clients/@id:[0-9]+/modifier', ['CustomerController', 'afficherModification']);
+Flight::route('POST /clients/@id:[0-9]+/modifier', ['CustomerController', 'traiterModification']);
+Flight::route('POST /clients/@id:[0-9]+/supprimer', ['CustomerController', 'supprimer']);

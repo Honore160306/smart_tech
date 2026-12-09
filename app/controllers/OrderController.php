@@ -45,11 +45,13 @@ class OrderController {
       'ordre' => $ordre,
     ];
 
-    $commandes = $repo->lister($estGestionnaire ? null : (int)$u['id'], $criteres);
+    $page = Paginator::lirePage($req->query->page ?? null);
+    $resultat = $repo->listerPagine($estGestionnaire ? null : (int)$u['id'], $criteres, $page, 5);
 
     Flight::render('orders/index', [
       'titre' => 'Commandes - SmartTech',
-      'commandes' => $commandes,
+      'commandes' => $resultat['items'],
+      'pagination' => $resultat,
       'filtres' => [
         'q' => $recherche,
         'statut' => $statut,

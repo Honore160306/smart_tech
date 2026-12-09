@@ -15,7 +15,21 @@
 </div>
 
 <div class="row g-3">
-  <div class="col-md-4">
+  <?php if (!empty($peutGererClients)): ?>
+    <div class="col-md-6 col-lg-3">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body d-flex flex-column">
+          <h2 class="h5">Clients</h2>
+          <p class="text-muted flex-grow-1">Gérer les fiches clients : liste, détail, création, modification et suppression.</p>
+          <div class="d-flex gap-2">
+            <a href="/clients" class="btn btn-outline-primary">Voir les clients</a>
+            <a href="/clients/nouveau" class="btn btn-primary">Nouveau</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  <?php endif; ?>
+  <div class="col-md-6 <?= !empty($peutGererClients) ? 'col-lg-3' : 'col-lg-4' ?>">
     <div class="card h-100 shadow-sm">
       <div class="card-body d-flex flex-column">
         <h2 class="h5">Catalogue des produits</h2>
@@ -29,7 +43,7 @@
       </div>
     </div>
   </div>
-  <div class="col-md-4">
+  <div class="col-md-6 <?= !empty($peutGererClients) ? 'col-lg-3' : 'col-lg-4' ?>">
     <div class="card h-100 shadow-sm">
       <div class="card-body d-flex flex-column">
         <h2 class="h5">Catégories</h2>
@@ -40,7 +54,7 @@
       </div>
     </div>
   </div>
-  <div class="col-md-4">
+  <div class="col-md-6 <?= !empty($peutGererClients) ? 'col-lg-3' : 'col-lg-4' ?>">
     <div class="card h-100 shadow-sm">
       <div class="card-body d-flex flex-column">
         <h2 class="h5">Commandes</h2>

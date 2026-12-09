@@ -17,6 +17,31 @@ class CategoryRepository {
     return $st->fetchAll();
   }
 
+  public function listerPagine($page = 1, $parPage = 5) {
+    $total = (int)$this->pdo->query("SELECT COUNT(*) FROM category")->fetchColumn();
+    $meta = Paginator::paginer($total, $page, $parPage);
+
+    $st = $this->pdo->prepare("
+      SELECT c.id, c.nom, COUNT(p.id) AS nb_produits
+      FROM category c
+      LEFT JOIN product p ON p.id_category = c.id
+      GROUP BY c.id, c.nom
+      ORDER BY c.nom ASC
+      LIMIT ? OFFSET ?
+    ");
+    $st->bindValue(1, (int)$meta['parPage'], PDO::PARAM_INT);
+    $st->bindValue(2, (int)$meta['offset'], PDO::PARAM_INT);
+    $st->execute();
+
+    return [
+      'items' => $st->fetchAll(),
+      'total' => $meta['total'],
+      'page' => $meta['page'],
+      'parPage' => $meta['parPage'],
+      'totalPages' => $meta['totalPages'],
+    ];
+  }
+
   public function trouverParId($id) {
     $st = $this->pdo->prepare("
       SELECT id, nom

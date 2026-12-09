@@ -23,17 +23,17 @@
 ## Vue d'ensemble
 
 
-| # | Étape                                                | Statut    | Date de fin |
-| --- | ------------------------------------------------------- | ----------- | ------------- |
-| 1 | Organisation du binôme                               | Terminé  | 07/12/2026  |
-| 2 | Environnement installé                               | Terminé  | 08/12/2026  |
-| 3 | Premier « Hello » avec Flight                       | Terminé  | 08/12/2026  |
-| 4 | Cahier des charges lu et note de recherche commencée | Terminé  | 09/12/2026  |
-| 5 | Modèle de données et base SQLite                    | Terminé  | 08/12/2026  |
-| 6 | Première entité de bout en bout (clients)           | Terminé  | 08/12/2026  |
-| 7 | Authentification et rôles                            | Terminé  | 09/12/2026  |
-| 8 | Maquettes et retours visuels                          | Terminé  | 09/12/2026  |
-| 9 | Jalon de fin de séance                               | Terminé  | 11/12/2026  |
+| # | Étape                                                | Statut   | Date de fin |
+| --- | ------------------------------------------------------- | ---------- | ------------- |
+| 1 | Organisation du binôme                               | Terminé | 07/12/2026  |
+| 2 | Environnement installé                               | Terminé | 08/12/2026  |
+| 3 | Premier « Hello » avec Flight                       | Terminé | 08/12/2026  |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 09/12/2026  |
+| 5 | Modèle de données et base SQLite                    | Terminé | 08/12/2026  |
+| 6 | Première entité de bout en bout (clients)           | Terminé | 08/12/2026  |
+| 7 | Authentification et rôles                            | Terminé | 09/12/2026  |
+| 8 | Maquettes et retours visuels                          | Terminé | 09/12/2026  |
+| 9 | Jalon de fin de séance                               | Terminé | 11/12/2026  |
 
 ---
 
@@ -176,19 +176,19 @@
 Une ligne par séance de travail.
 
 
-| Date       | Durée | Réalisé | Reste à faire | Blocages |
-| ------------ | -------- | ----------- | ---------------- | ---------- |
-| 07/12/2026 | 1 j    | …        | …             | …       |
+| Date       | Durée | Réalisé                                                                | Reste à faire | Blocages |
+| ------------ | -------- | -------------------------------------------------------------------------- | ---------------- | ---------- |
+| 07/12/2026 | 1 j    | Authentification et rôles, Première entité de bout en bout (clients) | …             | …       |
 
 ---
 
 ## Répartition globale du travail
 
 
-| Membre   | Principales contributions           |
-| ---------- | ------------------------------------- |
-| Membre 1 | Authentification et rôles          |
-| Membre 2 | Modèle de données et base SQLite  |
+| Membre   | Principales contributions                    |
+| ---------- | ---------------------------------------------- |
+| Membre 1 | Authentification et rôles                   |
+| Membre 2 | Première entité de bout en bout (clients)  |
 
 ---
 
