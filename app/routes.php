@@ -61,9 +61,15 @@ Flight::route('GET /accueil', function () {
     ? null
     : (int)$u['id'];
 
-  $repo = new OrderRepository(Flight::db());
+  $pdo = Flight::db();
+  $repo = new OrderRepository($pdo);
   $stats = $repo->tableauDeBord($idUser, $debut, $fin, $aujourdhui);
   $evolutionDb = $repo->evolutionTableauDeBord($idUser, $debut, $fin);
+  $produitsAccueil = (new ProductRepository($pdo))->listerPagine([
+    'tri' => 'id',
+    'ordre' => 'desc',
+  ], 1, 5);
+  $categoriesAccueil = (new CategoryRepository($pdo))->listerToutes();
 
   $valeursParJour = [];
   foreach ($evolutionDb as $ligne) {
@@ -91,6 +97,8 @@ Flight::route('GET /accueil', function () {
     'periode' => $periode,
     'stats' => $stats,
     'evolution' => $evolution,
+    'produitsAccueil' => $produitsAccueil['items'],
+    'categoriesAccueil' => $categoriesAccueil,
     'flash' => AuthService::recupererFlash()
   ]);
 });

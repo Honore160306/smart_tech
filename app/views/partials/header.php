@@ -53,6 +53,7 @@ if (!function_exists('lienTri')) {
 }
 $uriActuelle = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $uHeader = $utilisateur ?? ($_SESSION['utilisateur'] ?? null);
+$rechercheHeader = (string)($_GET['q'] ?? '');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -63,38 +64,56 @@ $uHeader = $utilisateur ?? ($_SESSION['utilisateur'] ?? null);
   <link rel="stylesheet" href="/css/bootstrap.min.css">
   <link rel="stylesheet" href="/css/dashboard.css">
 </head>
-<body class="bg-light">
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-  <div class="container">
-    <a class="navbar-brand fw-bold" href="/accueil">SmartTech</a>
-    <div class="navbar-nav me-auto">
-      <a class="nav-link <?= ($uriActuelle === '/accueil') ? 'active' : '' ?>" href="/accueil">Accueil</a>
-      <?php if (class_exists('AuthService') && AuthService::peutGererClients()): ?>
-        <a class="nav-link <?= (strpos($uriActuelle, '/clients') === 0) ? 'active' : '' ?>" href="/clients">Clients</a>
-      <?php endif; ?>
-      <a class="nav-link <?= (strpos($uriActuelle, '/produits') === 0) ? 'active' : '' ?>" href="/produits">Produits</a>
-      <a class="nav-link <?= (strpos($uriActuelle, '/categories') === 0) ? 'active' : '' ?>" href="/categories">Catégories</a>
-      <a class="nav-link <?= (strpos($uriActuelle, '/commandes') === 0) ? 'active' : '' ?>" href="/commandes">Commandes</a>
-      <?php if (class_exists('AuthService') && AuthService::estAdmin()): ?>
-        <a class="nav-link <?= (strpos($uriActuelle, '/corbeille') === 0) ? 'active' : '' ?>" href="/corbeille">Corbeille</a>
-      <?php endif; ?>
-    </div>
+<body>
+<div class="smart-promo">
+  <span class="smart-promo-mark" aria-hidden="true">◆</span>
+  SmartTech <span>·</span> Le matériel qu'il vous faut, au bon endroit
+</div>
+<header class="smart-header">
+  <div class="smart-header-main">
+    <a class="smart-brand" href="/accueil" aria-label="SmartTech, accueil">
+      <span class="smart-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" focusable="false"><path d="M5 8h22v14H5zM11 27h10M16 22v5M9 12h14v7H9z" /></svg>
+      </span>
+      <span>Smart<span>Tech</span></span>
+    </a>
+    <form class="smart-search" method="get" action="/produits" role="search">
+      <label class="visually-hidden" for="recherche-globale">Rechercher dans les produits</label>
+      <span class="smart-search-scope" aria-hidden="true">Tout</span>
+      <input id="recherche-globale" type="search" name="q" placeholder="Rechercher un produit, une marque..." value="<?= echapper($rechercheHeader) ?>">
+      <button type="submit" aria-label="Rechercher">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4" /><path d="m16 16 4.2 4.2" /></svg>
+      </button>
+    </form>
     <?php if ($uHeader): ?>
-      <div class="d-flex align-items-center gap-3 text-light">
-        <span class="small">
-          <?= echapper(($uHeader['prenom'] ?? '') . ' ' . ($uHeader['nom'] ?? '')) ?>
-          <span class="badge bg-secondary ms-1"><?= echapper($uHeader['role'] ?? '') ?></span>
-        </span>
-        <a class="btn btn-outline-light btn-sm" href="/profil">Profil</a>
+      <div class="smart-account">
+        <a href="/profil" class="smart-account-link">
+          <span class="smart-avatar" aria-hidden="true"><?= echapper(strtoupper(substr((string)($uHeader['prenom'] ?? 'S'), 0, 1))) ?></span>
+          <span><small>Bonjour, <?= echapper($uHeader['prenom'] ?? '') ?></small><strong>Mon compte</strong></span>
+        </a>
         <form method="post" action="/deconnexion" class="m-0">
-          <button type="submit" class="btn btn-outline-light btn-sm">Déconnexion</button>
+          <button type="submit" class="smart-logout">Déconnexion</button>
         </form>
       </div>
     <?php endif; ?>
   </div>
-</nav>
+  <nav class="smart-nav" aria-label="Navigation principale">
+    <div class="smart-nav-inner">
+      <a class="smart-nav-link <?= ($uriActuelle === '/accueil') ? 'active' : '' ?>" href="/accueil">Accueil</a>
+      <a class="smart-nav-link <?= (strpos($uriActuelle, '/produits') === 0) ? 'active' : '' ?>" href="/produits">Produits</a>
+      <a class="smart-nav-link <?= (strpos($uriActuelle, '/categories') === 0) ? 'active' : '' ?>" href="/categories">Catégories</a>
+      <a class="smart-nav-link <?= (strpos($uriActuelle, '/commandes') === 0) ? 'active' : '' ?>" href="/commandes">Commandes</a>
+      <?php if (class_exists('AuthService') && AuthService::peutGererClients()): ?>
+        <a class="smart-nav-link <?= (strpos($uriActuelle, '/clients') === 0) ? 'active' : '' ?>" href="/clients">Clients</a>
+      <?php endif; ?>
+      <?php if (class_exists('AuthService') && AuthService::estAdmin()): ?>
+        <a class="smart-nav-link <?= (strpos($uriActuelle, '/corbeille') === 0) ? 'active' : '' ?>" href="/corbeille">Corbeille</a>
+      <?php endif; ?>
+    </div>
+  </nav>
+</header>
 
-<main class="container py-4">
+<main class="container smart-main py-4">
   <?php if (!empty($flash) && is_array($flash)): ?>
     <?php
       $iconesFlash = [

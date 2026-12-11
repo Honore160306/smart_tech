@@ -8,13 +8,18 @@ function classeInvalide($erreurs, $champ){ return ($erreurs[$champ] ?? '') !== '
   <meta charset="UTF-8">
   <title>Inscription</title>
   <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
 </head>
-<body class="bg-light">
-<div class="container mt-5">
+<body class="smart-auth-page">
+<main class="container smart-auth-shell smart-auth-register">
+  <a class="smart-auth-brand" href="/connexion" aria-label="SmartTech">
+    <span class="smart-auth-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M5 8h22v14H5zM11 27h10M16 22v5M9 12h14v7H9z" /></svg></span>
+    <span>Smart<span>Tech</span></span>
+  </a>
   <div class="row justify-content-center">
-    <div class="col-md-6">
-      <div class="card">
-        <div class="card-header text-center"><h4>Inscription utilisateur</h4></div>
+    <div class="col-12">
+      <div class="card smart-auth-card">
+        <div class="card-header text-center"><h1>Inscription utilisateur</h1></div>
         <div class="card-body">
 
           <?php if (!empty($success)): ?>
@@ -91,6 +96,6 @@ function classeInvalide($erreurs, $champ){ return ($erreurs[$champ] ?? '') !== '
       </div>
     </div>
   </div>
-</div>
+</main>
 </body>
 </html>

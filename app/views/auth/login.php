@@ -15,13 +15,18 @@ if (!function_exists('classeInvalide')) {
   <meta charset="UTF-8">
   <title>Connexion</title>
   <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
 </head>
-<body class="bg-light">
-<div class="container mt-5">
+<body class="smart-auth-page">
+<main class="container smart-auth-shell">
+  <a class="smart-auth-brand" href="/connexion" aria-label="SmartTech">
+    <span class="smart-auth-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M5 8h22v14H5zM11 27h10M16 22v5M9 12h14v7H9z" /></svg></span>
+    <span>Smart<span>Tech</span></span>
+  </a>
   <div class="row justify-content-center">
-    <div class="col-md-5">
-      <div class="card">
-        <div class="card-header text-center"><h4>Connexion</h4></div>
+    <div class="col-md-7 col-lg-5">
+      <div class="card smart-auth-card">
+        <div class="card-header text-center"><h1>Connexion</h1></div>
         <div class="card-body">
 
           <?php if ($erreur !== ''): ?>
@@ -55,6 +60,6 @@ if (!function_exists('classeInvalide')) {
       </div>
     </div>
   </div>
-</div>
+</main>
 </body>
 </html>
