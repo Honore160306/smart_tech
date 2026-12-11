@@ -56,6 +56,9 @@ if (!function_exists('classeInvalide')) {
           <p class="text-center mt-3 mb-0">
             <a href="/inscription">Pas encore de compte ? S'inscrire</a>
           </p>
+          <form method="post" action="/visiteur" class="mt-3">
+            <button type="submit" class="btn btn-outline-secondary w-100">Continuer en tant que visiteur</button>
+          </form>
         </div>
       </div>
     </div>

@@ -9,6 +9,19 @@ class AuthController {
     ]);
   }
 
+  public static function continuerCommeVisiteur() {
+    session_regenerate_id(true);
+    $_SESSION = ['utilisateur' => [
+      'id' => null,
+      'nom' => 'Visiteur',
+      'prenom' => 'Visiteur',
+      'email' => '',
+      'id_role' => 0,
+      'role' => 'VISITEUR'
+    ]];
+    Flight::redirect('/produits');
+  }
+
   public static function traiterConnexion() {
     $req = Flight::request();
     $email = trim((string)$req->data->email);

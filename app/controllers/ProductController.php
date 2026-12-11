@@ -24,7 +24,7 @@ class ProductController {
   }
 
   public static function lister() {
-    if (!AuthService::exigerConnexion()) {
+    if (!AuthService::exigerConsultation()) {
       return;
     }
 
@@ -77,7 +77,7 @@ class ProductController {
   }
 
   public static function afficherDetail($id) {
-    if (!AuthService::exigerConnexion()) {
+    if (!AuthService::exigerConsultation()) {
       return;
     }
 

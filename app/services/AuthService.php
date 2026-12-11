@@ -6,7 +6,11 @@ class AuthService {
   }
 
   public static function estConnecte() {
-    return !empty($_SESSION['utilisateur']);
+    return !empty($_SESSION['utilisateur']) && !self::estVisiteur();
+  }
+
+  public static function estVisiteur() {
+    return isset($_SESSION['utilisateur']['role']) && $_SESSION['utilisateur']['role'] === 'VISITEUR';
   }
 
   public static function aRole(array $rolesAutorises) {
@@ -36,6 +40,10 @@ class AuthService {
       return false;
     }
     return true;
+  }
+
+  public static function exigerConsultation() {
+    return self::estVisiteur() || self::exigerConnexion();
   }
 
   public static function definirStatut($code) {

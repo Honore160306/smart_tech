@@ -34,6 +34,9 @@ if (!function_exists('echapper')) {
             </div>
             <button class="btn btn-primary w-100" type="submit">Continuer vers l’inscription</button>
           </form>
+          <form method="post" action="/visiteur" class="mt-3">
+            <button type="submit" class="btn btn-outline-secondary w-100">Continuer en tant que visiteur</button>
+          </form>
           <p class="text-center mt-3 mb-0"><a href="/connexion">Retour à la connexion</a></p>
         </div>
       </div>

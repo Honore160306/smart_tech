@@ -71,7 +71,7 @@ $rechercheHeader = (string)($_GET['q'] ?? '');
 </div>
 <header class="smart-header">
   <div class="smart-header-main">
-    <a class="smart-brand" href="/accueil" aria-label="SmartTech, accueil">
+    <a class="smart-brand" href="<?= AuthService::estVisiteur() ? '/produits' : '/accueil' ?>" aria-label="SmartTech">
       <span class="smart-brand-mark" aria-hidden="true">
         <svg viewBox="0 0 32 32" focusable="false"><path d="M5 8h22v14H5zM11 27h10M16 22v5M9 12h14v7H9z" /></svg>
       </span>
@@ -87,22 +87,31 @@ $rechercheHeader = (string)($_GET['q'] ?? '');
     </form>
     <?php if ($uHeader): ?>
       <div class="smart-account">
-        <a href="/profil" class="smart-account-link">
-          <span class="smart-avatar" aria-hidden="true"><?= echapper(strtoupper(substr((string)($uHeader['prenom'] ?? 'S'), 0, 1))) ?></span>
-          <span><small>Bonjour, <?= echapper($uHeader['prenom'] ?? '') ?></small><strong>Mon compte</strong></span>
-        </a>
-        <form method="post" action="/deconnexion" class="m-0">
-          <button type="submit" class="smart-logout">Déconnexion</button>
-        </form>
+        <?php if (AuthService::estVisiteur()): ?>
+          <span class="smart-account-link"><span><small>Mode visiteur</small><strong>Consultation du catalogue</strong></span></span>
+          <a href="/connexion" class="smart-logout">Se connecter</a>
+        <?php else: ?>
+          <a href="/profil" class="smart-account-link">
+            <span class="smart-avatar" aria-hidden="true"><?= echapper(strtoupper(substr((string)($uHeader['prenom'] ?? 'S'), 0, 1))) ?></span>
+            <span><small>Bonjour, <?= echapper($uHeader['prenom'] ?? '') ?></small><strong>Mon compte</strong></span>
+          </a>
+          <form method="post" action="/deconnexion" class="m-0">
+            <button type="submit" class="smart-logout">Déconnexion</button>
+          </form>
+        <?php endif; ?>
       </div>
     <?php endif; ?>
   </div>
   <nav class="smart-nav" aria-label="Navigation principale">
     <div class="smart-nav-inner">
-      <a class="smart-nav-link <?= ($uriActuelle === '/accueil') ? 'active' : '' ?>" href="/accueil">Accueil</a>
+      <?php if (!AuthService::estVisiteur()): ?>
+        <a class="smart-nav-link <?= ($uriActuelle === '/accueil') ? 'active' : '' ?>" href="/accueil">Accueil</a>
+      <?php endif; ?>
       <a class="smart-nav-link <?= (strpos($uriActuelle, '/produits') === 0) ? 'active' : '' ?>" href="/produits">Produits</a>
       <a class="smart-nav-link <?= (strpos($uriActuelle, '/categories') === 0) ? 'active' : '' ?>" href="/categories">Catégories</a>
-      <a class="smart-nav-link <?= (strpos($uriActuelle, '/commandes') === 0) ? 'active' : '' ?>" href="/commandes">Commandes</a>
+      <?php if (!AuthService::estVisiteur()): ?>
+        <a class="smart-nav-link <?= (strpos($uriActuelle, '/commandes') === 0) ? 'active' : '' ?>" href="/commandes">Commandes</a>
+      <?php endif; ?>
       <?php if (class_exists('AuthService') && AuthService::peutGererClients()): ?>
         <a class="smart-nav-link <?= (strpos($uriActuelle, '/clients') === 0) ? 'active' : '' ?>" href="/clients">Clients</a>
       <?php endif; ?>

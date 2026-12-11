@@ -17,6 +17,10 @@ require_once __DIR__ . '/repositories/OrderRepository.php';
 require_once __DIR__ . '/repositories/CustomerRepository.php';
 
 Flight::route('GET /', function () {
+  if (AuthService::estVisiteur()) {
+    Flight::redirect('/produits');
+    return;
+  }
   if (AuthService::estConnecte()) {
     Flight::redirect('/accueil');
     return;
@@ -26,6 +30,7 @@ Flight::route('GET /', function () {
 
 Flight::route('GET /connexion', ['AuthController', 'afficherConnexion']);
 Flight::route('POST /connexion', ['AuthController', 'traiterConnexion']);
+Flight::route('POST /visiteur', ['AuthController', 'continuerCommeVisiteur']);
 Flight::route('POST /deconnexion', ['AuthController', 'deconnecter']);
 
 Flight::route('GET /profil', ['ProfileController', 'afficher']);
