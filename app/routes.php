@@ -33,6 +33,7 @@ Flight::route('POST /profil', ['ProfileController', 'modifier']);
 Flight::route('POST /profil/mot-de-passe', ['ProfileController', 'changerMotDePasse']);
 
 Flight::route('GET /inscription', ['AuthController', 'afficherInscription']);
+Flight::route('POST /inscription/acces', ['AuthController', 'verifierAccesInscription']);
 Flight::route('POST /inscription', ['AuthController', 'traiterInscription']);
 Flight::route('POST /api/valider/inscription', ['AuthController', 'validerInscriptionAjax']);
 

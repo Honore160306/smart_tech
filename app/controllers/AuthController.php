@@ -94,6 +94,11 @@ class AuthController {
   }
 
   public static function afficherInscription() {
+    if (empty($_SESSION['inscription_autorisee'])) {
+      Flight::render('auth/admin-registration', ['email' => '', 'erreur' => '']);
+      return;
+    }
+
     Flight::render('auth/register', [
       'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>'','adresse'=>'','id_role'=>'1'],
       'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>'','adresse'=>'','id_role'=>''],
@@ -102,7 +107,55 @@ class AuthController {
     ]);
   }
 
+  public static function verifierAccesInscription() {
+    $req = Flight::request();
+    $email = trim((string)$req->data->email);
+    $motDePasse = (string)$req->data->password;
+    $bloqueJusqua = $_SESSION['inscription_bloquee_jusqua'] ?? 0;
+
+    if (time() < $bloqueJusqua) {
+      Flight::render('auth/admin-registration', [
+        'email' => $email,
+        'erreur' => 'Trop de tentatives. Réessayez dans ' . ($bloqueJusqua - time()) . ' secondes.'
+      ]);
+      return;
+    }
+
+    try {
+      $admin = (new UserRepository(Flight::db()))->trouverParEmail($email);
+      if (!$admin || $admin['role_nom'] !== 'ADMINISTRATEUR' ||
+          !password_verify($motDePasse, $admin['mot_de_passe'])) {
+        $_SESSION['inscription_echecs'] = ($_SESSION['inscription_echecs'] ?? 0) + 1;
+        if ($_SESSION['inscription_echecs'] >= 5) {
+          $_SESSION['inscription_bloquee_jusqua'] = time() + 60;
+          $_SESSION['inscription_echecs'] = 0;
+        }
+        Flight::render('auth/admin-registration', [
+          'email' => $email,
+          'erreur' => 'Identifiants administrateur incorrects.'
+        ]);
+        return;
+      }
+
+      unset($_SESSION['inscription_echecs'], $_SESSION['inscription_bloquee_jusqua']);
+      session_regenerate_id(true);
+      $_SESSION['inscription_autorisee'] = true;
+      Flight::redirect('/inscription');
+    } catch (Throwable $e) {
+      Flight::render('auth/admin-registration', [
+        'email' => $email,
+        'erreur' => 'Impossible de vérifier les identifiants. Réessayez.'
+      ]);
+    }
+  }
+
   public static function validerInscriptionAjax() {
+    if (empty($_SESSION['inscription_autorisee'])) {
+      http_response_code(403);
+      Flight::json(['ok' => false, 'errors' => ['_global' => 'Accès administrateur requis.'], 'values' => []]);
+      return;
+    }
+
     header('Content-Type: application/json; charset=utf-8');
 
     try {
@@ -139,6 +192,11 @@ class AuthController {
   }
 
   public static function traiterInscription() {
+    if (empty($_SESSION['inscription_autorisee'])) {
+      Flight::redirect('/inscription');
+      return;
+    }
+
     $pdo  = Flight::db();
     $repo = new UserRepository($pdo);
     $svc  = new UserService($repo);
