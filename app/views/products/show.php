@@ -70,15 +70,20 @@
             </a>
           </dd>
 
-          <dt class="col-sm-4 text-muted">Image</dt>
-          <dd class="col-sm-8"><?= echapper($produit['image'] ?: 'Aucune image') ?></dd>
-
           <dt class="col-sm-4 text-muted">Date d'ajout</dt>
           <dd class="col-sm-8"><?= echapper($produit['date_ajout'] ?? '—') ?></dd>
         </dl>
       </div>
 
       <div class="col-md-4">
+        <?php
+          $image = basename(str_replace('\\', '/', (string)($produit['image'] ?? '')));
+          $imagePath = dirname(__DIR__, 3) . '/public/assets/images/' . $image;
+        ?>
+        <?php if ($image !== '' && is_file($imagePath)): ?>
+          <img src="/assets/images/<?= rawurlencode($image) ?>" alt="<?= echapper($produit['nom']) ?>"
+               class="img-fluid rounded border bg-white mb-3 p-2" style="height: 280px; width: 100%; object-fit: contain">
+        <?php endif; ?>
         <div class="border rounded p-3 bg-light">
           <div class="text-muted small mb-1">Prix unitaire</div>
           <div class="fs-3 fw-bold text-primary mb-3"><?= echapper(formaterPrix($produit['prix'])) ?></div>

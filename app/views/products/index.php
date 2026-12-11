@@ -91,6 +91,7 @@ require __DIR__ . '/../partials/header.php';
       <table class="table table-hover align-middle mb-0">
         <thead class="table-light">
           <tr>
+            <th>Image</th>
             <th><?= lienTri('/produits', 'id', '#', $tri, $ordre, $filtres) ?></th>
             <th><?= lienTri('/produits', 'nom', 'Produit', $tri, $ordre, $filtres) ?></th>
             <th><?= lienTri('/produits', 'marque', 'Marque', $tri, $ordre, $filtres) ?></th>
@@ -116,6 +117,18 @@ require __DIR__ . '/../partials/header.php';
               }
             ?>
             <tr>
+              <td>
+                <?php
+                  $image = basename(str_replace('\\', '/', (string)($p['image'] ?? '')));
+                  $imagePath = dirname(__DIR__, 3) . '/public/assets/images/' . $image;
+                ?>
+                <?php if ($image !== '' && is_file($imagePath)): ?>
+                  <img src="/assets/images/<?= rawurlencode($image) ?>" alt="<?= echapper($p['nom']) ?>"
+                       width="64" height="64" class="rounded" style="object-fit: contain">
+                <?php else: ?>
+                  <span class="text-muted">—</span>
+                <?php endif; ?>
+              </td>
               <td class="text-muted"><?= (int)$p['id'] ?></td>
               <td>
                 <a href="/produits/<?= (int)$p['id'] ?>" class="fw-semibold text-decoration-none">
