@@ -15,9 +15,17 @@ $badgesStatut = [
 require __DIR__ . '/../partials/header.php';
 ?>
 
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/accueil">Accueil</a></li>
+    <li class="breadcrumb-item"><a href="/commandes">Commandes</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Commande #<?= (int)$commande['id'] ?></li>
+  </ol>
+</nav>
+
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h3 mb-0">Commande #<?= (int)$commande['id'] ?></h1>
-  <a href="/commandes" class="btn btn-outline-secondary btn-sm">Retour à la liste</a>
+  <a href="<?= echapper($_SESSION['retour_commandes'] ?? '/commandes') ?>" class="btn btn-outline-secondary btn-sm">Retour à la liste</a>
 </div>
 
 <div class="card shadow-sm mb-3">

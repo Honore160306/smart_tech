@@ -96,8 +96,17 @@ $uHeader = $utilisateur ?? ($_SESSION['utilisateur'] ?? null);
 
 <main class="container py-4">
   <?php if (!empty($flash) && is_array($flash)): ?>
+    <?php
+      $iconesFlash = [
+        'success' => '✓ Réussi : ',
+        'danger' => '✕ Erreur : ',
+        'warning' => '⚠ Attention : ',
+        'info' => 'ℹ Information : '
+      ];
+    ?>
     <?php foreach ($flash as $type => $msg): ?>
       <div class="alert alert-<?= echapper($type) ?>" role="alert">
+        <?= echapper($iconesFlash[$type] ?? 'Information : ') ?>
         <?= echapper($msg) ?>
       </div>
     <?php endforeach; ?>

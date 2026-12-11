@@ -47,6 +47,11 @@ class OrderController {
 
     $page = Paginator::lirePage($req->query->page ?? null);
     $resultat = $repo->listerPagine($estGestionnaire ? null : (int)$u['id'], $criteres, $page, 5);
+    $_SESSION['retour_commandes'] = '/commandes';
+    $queryString = trim((string)($_SERVER['QUERY_STRING'] ?? ''));
+    if ($queryString !== '') {
+      $_SESSION['retour_commandes'] .= '?' . $queryString;
+    }
 
     Flight::render('orders/index', [
       'titre' => 'Commandes - SmartTech',
