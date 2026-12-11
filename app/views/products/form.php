@@ -32,7 +32,7 @@
           <div class="alert alert-danger"><?= echapper($globalError) ?></div>
         <?php endif; ?>
 
-        <form method="post" action="<?= echapper($actionUrl) ?>" novalidate
+        <form method="post" action="<?= echapper($actionUrl) ?>" enctype="multipart/form-data" novalidate
               onsubmit="const b=this.querySelector('button[type=submit]'); b.disabled=true; b.textContent='Enregistrement...';">
 
           <div class="mb-3">
@@ -87,10 +87,12 @@
           </div>
 
           <div class="mb-3">
-            <label for="image" class="form-label">Nom du fichier image</label>
-            <input id="image" name="image" type="text" placeholder="ex: vivobook.jpg"
-                   class="form-control <?= classeInvalide($errors, 'image') ?>"
-                   value="<?= echapper($values['image'] ?? '') ?>">
+            <label for="image" class="form-label">Image du produit (JPG, PNG ou WEBP, 5 Mo maximum)</label>
+            <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp"
+                   class="form-control <?= classeInvalide($errors, 'image') ?>">
+            <?php if ($estModification && !empty($values['image'])): ?>
+              <div class="form-text">Image actuelle : <?= echapper($values['image']) ?>. Laissez vide pour la conserver.</div>
+            <?php endif; ?>
             <div class="invalid-feedback"><?= echapper($errors['image'] ?? '') ?></div>
           </div>
 

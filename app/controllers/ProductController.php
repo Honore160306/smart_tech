@@ -1,6 +1,28 @@
 <?php
 class ProductController {
 
+  private static function televerserImage(array $fichier) {
+    $erreur = $fichier['error'] ?? UPLOAD_ERR_NO_FILE;
+    if ($erreur === UPLOAD_ERR_NO_FILE) return null;
+    if ($erreur !== UPLOAD_ERR_OK || !isset($fichier['tmp_name']) ||
+        !is_uploaded_file($fichier['tmp_name']) || ($fichier['size'] ?? 0) > 5 * 1024 * 1024) {
+      throw new RuntimeException('Image invalide ou trop volumineuse (5 Mo maximum).');
+    }
+
+    $types = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+    $type = (new finfo(FILEINFO_MIME_TYPE))->file($fichier['tmp_name']);
+    if (!isset($types[$type]) || !getimagesize($fichier['tmp_name'])) {
+      throw new RuntimeException('Choisissez une image JPG, PNG ou WEBP valide.');
+    }
+
+    $nom = bin2hex(random_bytes(16)) . '.' . $types[$type];
+    $chemin = dirname(__DIR__, 2) . '/public/assets/images/' . $nom;
+    if (!move_uploaded_file($fichier['tmp_name'], $chemin)) {
+      throw new RuntimeException("L'image n'a pas pu être enregistrée.");
+    }
+    return $nom;
+  }
+
   public static function lister() {
     if (!AuthService::exigerConnexion()) {
       return;
@@ -130,10 +152,18 @@ class ProductController {
       'prix' => $req->data->prix,
       'stock' => $req->data->stock,
       'id_category' => $req->data->id_category,
-      'image' => $req->data->image
+      'image' => ''
     ];
 
     $res = Validator::validerProduit($entrees, $catRepo);
+    if ($res['ok']) {
+      try {
+        $res['data']['image'] = self::televerserImage($_FILES['image'] ?? []) ?? '';
+      } catch (RuntimeException $e) {
+        $res['errors']['image'] = $e->getMessage();
+        $res['ok'] = false;
+      }
+    }
 
     if ($res['ok']) {
       try {
@@ -240,10 +270,19 @@ class ProductController {
       'prix' => $req->data->prix,
       'stock' => $req->data->stock,
       'id_category' => $req->data->id_category,
-      'image' => $req->data->image
+      'image' => ''
     ];
 
     $res = Validator::validerProduit($entrees, $catRepo);
+    if ($res['ok']) {
+      try {
+        $res['data']['image'] = self::televerserImage($_FILES['image'] ?? [])
+          ?? (string)($produit['image'] ?? '');
+      } catch (RuntimeException $e) {
+        $res['errors']['image'] = $e->getMessage();
+        $res['ok'] = false;
+      }
+    }
 
     if ($res['ok']) {
       try {
