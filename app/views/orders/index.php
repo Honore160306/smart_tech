@@ -16,7 +16,7 @@ require __DIR__ . '/../partials/header.php';
 
 <nav aria-label="breadcrumb" class="mb-3">
   <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="/accueil">Accueil</a></li>
+    <li class="breadcrumb-item"><a href="/">Accueil</a></li>
     <li class="breadcrumb-item active" aria-current="page">Commandes</li>
   </ol>
 </nav>

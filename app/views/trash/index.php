@@ -2,7 +2,7 @@
 
 <nav aria-label="breadcrumb" class="mb-3">
   <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="/accueil">Accueil</a></li>
+    <li class="breadcrumb-item"><a href="/">Accueil</a></li>
     <li class="breadcrumb-item active" aria-current="page">Corbeille</li>
   </ol>
 </nav>
@@ -12,7 +12,7 @@
     <h1 class="h3 mb-1">Corbeille et suppression définitive</h1>
     <p class="text-muted mb-0">Administration des éléments supprimés logiquement (<code>deleted_at</code>).</p>
   </div>
-  <a href="/accueil" class="btn btn-outline-secondary">Retour à l'accueil</a>
+  <a href="/" class="btn btn-outline-secondary">Retour à l'accueil</a>
 </div>
 
 <div class="alert alert-info">

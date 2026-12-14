@@ -13,15 +13,21 @@ if (!function_exists('classeInvalide')) {
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Connexion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/bootstrap.min.css">
   <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/pages/auth.css">
 </head>
 <body class="smart-auth-page">
 <main class="container smart-auth-shell">
-  <a class="smart-auth-brand" href="/connexion" aria-label="SmartTech">
-    <span class="smart-auth-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M5 8h22v14H5zM11 27h10M16 22v5M9 12h14v7H9z" /></svg></span>
-    <span>Smart<span>Tech</span></span>
+  <a class="smart-auth-brand" href="/" aria-label="SmartTech">
+    <span class="smart-auth-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13L16 2Z" /><path d="m10 11 6-3.5 6 3.5v10l-6 3.5-6-3.5V11Z" /><path d="M13 16h6M16 13v6" /></svg></span>
+    <span>Smart<span>Tech</span><small>Configure. Équipe. Performe.</small></span>
   </a>
   <div class="row justify-content-center">
     <div class="col-md-7 col-lg-5">

@@ -17,15 +17,20 @@ require_once __DIR__ . '/repositories/OrderRepository.php';
 require_once __DIR__ . '/repositories/CustomerRepository.php';
 
 Flight::route('GET /', function () {
-  if (AuthService::estVisiteur()) {
-    Flight::redirect('/produits');
-    return;
-  }
-  if (AuthService::estConnecte()) {
-    Flight::redirect('/accueil');
-    return;
-  }
-  Flight::redirect('/connexion');
+  $pdo = Flight::db();
+  $categories = (new CategoryRepository($pdo))->listerToutes();
+  $produits = (new ProductRepository($pdo))->listerPagine([
+    'tri' => 'id',
+    'ordre' => 'desc',
+  ], 1, 6);
+
+  Flight::render('home/storefront', [
+    'titre' => 'SmartTech — Matériel informatique haute performance',
+    'utilisateur' => AuthService::utilisateurConnecte(),
+    'categoriesAccueil' => $categories,
+    'trendingProducts' => $produits['items'],
+    'flash' => AuthService::recupererFlash(),
+  ]);
 });
 
 Flight::route('GET /connexion', ['AuthController', 'afficherConnexion']);

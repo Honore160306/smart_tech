@@ -1,0 +1,12 @@
+.smart-main > h1, .smart-main > .d-flex h1 { color: var(--text-main); font-size: clamp(25px, 3vw, 34px); font-weight: 800; letter-spacing: -.045em; }
+.smart-main > .row.g-4 > .col-lg-8 > .card, .smart-main > .row.g-4 > .col-lg-4 > .card { height: 100%; }
+.smart-main .table .badge.bg-secondary { padding: 6px 9px; background: #fff0ef !important; color: var(--color-primary) !important; }
+.smart-main .table a.btn { white-space: nowrap; }
+.smart-main .card-header h2 { font-size: 18px; font-weight: 800; }
+.smart-main .card-body form[action="/categories/nouveau"] { display: grid; gap: 14px; }
+
+@media (max-width: 600px) {
+  .smart-main > .d-flex { align-items: flex-start !important; }
+  .smart-main .table { min-width: 610px; }
+  .smart-main .table td:last-child .d-inline-flex { flex-wrap: wrap; justify-content: flex-end; }
+}

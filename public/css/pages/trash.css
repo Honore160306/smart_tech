@@ -1,0 +1,11 @@
+.smart-main > .d-flex h1 { color: var(--text-main); font-size: clamp(24px, 3vw, 32px); font-weight: 800; letter-spacing: -.045em; }
+.smart-main > .alert { margin-bottom: 18px; padding: 18px 22px; }
+.smart-main > .alert ul { padding-left: 20px; }
+.smart-main .card-header h2 { font-size: 17px; font-weight: 800; }
+.smart-main .table .badge { white-space: nowrap; }
+.smart-main form button { white-space: nowrap; }
+
+@media (max-width: 600px) {
+  .smart-main .table { min-width: 760px; }
+  .smart-main > .alert { font-size: 12px; }
+}

@@ -9,7 +9,7 @@
 
 <nav aria-label="breadcrumb" class="mb-3">
   <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="/accueil">Accueil</a></li>
+    <li class="breadcrumb-item"><a href="/">Accueil</a></li>
     <li class="breadcrumb-item"><a href="/produits">Produits</a></li>
     <?php if ($estModification): ?>
       <li class="breadcrumb-item"><a href="/produits/<?= (int)$produitId ?>">#<?= (int)$produitId ?></a></li>

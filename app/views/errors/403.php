@@ -10,7 +10,7 @@
         <p class="mb-3"><?= echapper($message ?? "Vous n'avez pas les droits nécessaires pour accéder à cette ressource.") ?></p>
         <div class="d-flex gap-2">
           <a href="/produits" class="btn btn-primary">Retour aux produits</a>
-          <a href="/accueil" class="btn btn-outline-secondary">Accueil</a>
+          <a href="/" class="btn btn-outline-secondary">Accueil</a>
         </div>
       </div>
     </div>

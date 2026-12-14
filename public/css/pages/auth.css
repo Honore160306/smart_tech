@@ -1,0 +1,22 @@
+.smart-auth-page { background: #f5f6f8; }
+.smart-auth-shell.container { max-width: 1240px; }
+.smart-auth-brand { font-size: 28px; font-weight: 800; letter-spacing: -.05em; }
+.smart-auth-brand-mark { width: 42px; height: 42px; }
+.smart-auth-brand-mark svg { width: 40px; }
+.smart-auth-brand > span:last-child { display: grid; line-height: 1.1; }
+.smart-auth-brand small { margin-top: 4px; color: var(--text-muted); font-family: var(--font-body); font-size: 10px; font-weight: 500; letter-spacing: 0; }
+.smart-auth-card { border-radius: 22px; }
+.smart-auth-card > .card-header { padding: 22px 26px; }
+.smart-auth-card > .card-header h1 { font-size: 25px; font-weight: 800; }
+.smart-auth-card > .card-body { padding: 27px; }
+.smart-auth-card .btn { border-radius: 999px; }
+.smart-auth-card .form-control, .smart-auth-card .form-select { min-height: 46px; }
+.smart-auth-card a { color: var(--color-primary); }
+.smart-auth-register .smart-auth-card { max-width: 860px; margin: 0 auto; }
+.smart-auth-register .smart-auth-card > .card-body { padding: 26px clamp(20px, 4vw, 38px); }
+.smart-auth-card .alert { border-radius: 12px; }
+
+@media (max-width: 600px) {
+  .smart-auth-shell.container { padding: 22px 12px; }
+  .smart-auth-card > .card-body { padding: 19px; }
+}

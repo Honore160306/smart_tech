@@ -1,0 +1,21 @@
+.smart-main > .d-flex h1, .smart-main > h1 { color: var(--text-main); font-size: clamp(25px, 3vw, 34px); font-weight: 800; letter-spacing: -.045em; }
+.smart-main > .d-flex p { font-size: 12px; }
+.smart-main > .card .card-header h1 { font-size: 25px; }
+.smart-main > .card .card-body > .border.rounded { border-color: var(--border-subtle) !important; border-radius: 13px !important; background: var(--bg-surface) !important; }
+.smart-main > .card .card-body h2 { font-family: var(--font-display); font-weight: 700; }
+.smart-main > .card .card-body .table { background: #fff; }
+.smart-main > .card .card-body .fs-3, .smart-main .fw-semibold { font-family: var(--font-display); }
+.smart-main .badge.bg-warning { background: #fff4d9 !important; color: #76540a !important; }
+.smart-main .badge.bg-primary { background: var(--color-primary) !important; }
+.smart-main .badge.bg-success { background: #eaf5ee !important; color: #236942 !important; }
+.smart-main .badge.bg-danger { background: #fff0ef !important; color: #a71919 !important; }
+.smart-main #lignes-container .ligne-commande { padding: 10px; border: 1px solid var(--border-subtle); border-radius: 12px; background: #fff; }
+.smart-main #lignes-container .ligne-commande + .ligne-commande { margin-top: 8px; }
+.smart-main .dashboard-section { margin-top: 18px; }
+
+@media (max-width: 600px) {
+  .smart-main > .d-flex { align-items: flex-start !important; }
+  .smart-main > .d-flex > .btn { white-space: nowrap; }
+  .smart-main .table { min-width: 680px; }
+  .smart-main #lignes-container .ligne-commande > div:last-child { margin-top: 5px; }
+}

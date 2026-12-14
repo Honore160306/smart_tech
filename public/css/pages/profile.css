@@ -1,0 +1,6 @@
+.smart-main > .row.justify-content-center > .col-lg-8 > h1 { margin-bottom: 22px !important; color: var(--text-main); font-size: clamp(25px, 3vw, 34px); font-weight: 800; letter-spacing: -.045em; }
+.smart-main > .row.justify-content-center > .col-lg-8 .card { margin-bottom: 16px; }
+.smart-main > .row.justify-content-center > .col-lg-8 .card-header h2 { font-size: 18px; font-weight: 800; }
+.smart-main > .row.justify-content-center > .col-lg-8 .card-body { padding: clamp(20px, 3vw, 32px); }
+.smart-main > .row.justify-content-center > .col-lg-8 form { max-width: 620px; }
+.smart-main > .row.justify-content-center > .col-lg-8 form .btn { min-width: 190px; }

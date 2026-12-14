@@ -1,0 +1,4 @@
+.smart-main > .card { max-width: 760px; margin: 5vh auto; text-align: center; }
+.smart-main > .card .display-1 { color: var(--color-primary); font-family: var(--font-display); font-weight: 800; }
+.smart-main > .card h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 800; }
+.smart-main > .card p { color: var(--text-muted); }

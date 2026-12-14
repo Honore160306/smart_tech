@@ -1,0 +1,28 @@
+.smart-main > .d-flex h1, .smart-main > h1, .smart-main > .row h1 { color: var(--text-main); font-size: clamp(25px, 3vw, 34px); font-weight: 800; letter-spacing: -.045em; }
+.smart-main > .d-flex p { font-size: 12px; }
+.smart-main > .card { margin-bottom: 17px; }
+.smart-main > .card .card-body form[data-filter-form] { row-gap: 13px !important; }
+.smart-main > .card .card-body form[data-filter-form] .form-label { color: var(--text-muted) !important; }
+.smart-main > .card .table img { border: 1px solid #eef0f3; border-radius: 10px !important; background: var(--bg-surface); }
+.smart-main > .card .table a.fw-semibold { color: var(--text-main) !important; }
+.smart-main > .card .table a.fw-semibold:hover { color: var(--color-primary) !important; }
+.smart-main > .card .table .badge.bg-info { background: #fff0ef !important; color: var(--color-primary) !important; }
+.smart-main > .card .table .badge.bg-success { background: #eaf5ee !important; color: #236942 !important; }
+.smart-main > .card .table .badge.bg-warning { background: #fff4d9 !important; color: #805c0a !important; }
+.smart-main > .card .table .badge.bg-danger { background: #fff0ef !important; color: #a71919 !important; }
+.smart-main > .card .card-header h1 { font-size: 25px; }
+.smart-main > .card .card-body > .row { align-items: start; }
+.smart-main > .card .card-body > .row > .col-md-4 > img { border-radius: 14px !important; background: var(--bg-surface) !important; }
+.smart-main > .card .card-body > .row > .col-md-4 > .border { border-color: var(--border-subtle) !important; border-radius: 14px; background: #fff !important; }
+.smart-main > .card .card-body > .row > .col-md-4 .fs-3 { font-family: var(--font-display); font-weight: 800 !important; }
+.smart-main > .card .card-body > .row > .col-md-8 dl { padding-top: 14px; border-top: 1px solid var(--border-subtle); }
+.smart-main > .card .card-body > .row > .col-md-8 dt, .smart-main > .card .card-body > .row > .col-md-8 dd { padding-top: 8px; padding-bottom: 8px; }
+.smart-main form[action*="/produits/nouveau"], .smart-main form[action*="/modifier"] { max-width: 900px; }
+.smart-main form[action*="/produits/nouveau"] .card, .smart-main form[action*="/modifier"] .card { border-radius: 18px; }
+
+@media (max-width: 600px) {
+  .smart-main > .d-flex { align-items: flex-start !important; }
+  .smart-main > .d-flex > .d-flex { width: 100%; }
+  .smart-main > .d-flex > .d-flex .btn { flex: 1; }
+  .smart-main .table { min-width: 760px; }
+}

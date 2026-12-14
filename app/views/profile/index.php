@@ -2,7 +2,7 @@
 
 <nav aria-label="breadcrumb" class="mb-3">
   <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="/accueil">Accueil</a></li>
+    <li class="breadcrumb-item"><a href="/">Accueil</a></li>
     <li class="breadcrumb-item active" aria-current="page">Profil</li>
   </ol>
 </nav>
