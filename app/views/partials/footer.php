@@ -25,6 +25,58 @@
   </div>
 </footer>
 <script>
+const menuToggle = document.querySelector('.smart-menu-toggle');
+const sidebar = document.querySelector('.smart-sidebar');
+const sidebarBackdrop = document.querySelector('.smart-sidebar-backdrop');
+
+if (menuToggle && sidebar && sidebarBackdrop) {
+  const sidebarClose = sidebar.querySelector('.smart-sidebar-close');
+  const closeSidebar = (restoreFocus) => {
+    menuToggle.setAttribute('aria-expanded', 'false');
+    sidebar.setAttribute('aria-hidden', 'true');
+    sidebar.setAttribute('inert', '');
+    sidebar.classList.remove('is-open');
+    sidebarBackdrop.classList.remove('is-open');
+    document.body.classList.remove('smart-sidebar-open');
+    if (restoreFocus) menuToggle.focus();
+  };
+  const openSidebar = () => {
+    menuToggle.setAttribute('aria-expanded', 'true');
+    sidebar.setAttribute('aria-hidden', 'false');
+    sidebar.removeAttribute('inert');
+    sidebar.classList.add('is-open');
+    sidebarBackdrop.classList.add('is-open');
+    document.body.classList.add('smart-sidebar-open');
+    sidebarClose.focus();
+  };
+
+  menuToggle.addEventListener('click', openSidebar);
+  sidebarClose.addEventListener('click', () => closeSidebar(true));
+  sidebarBackdrop.addEventListener('click', () => closeSidebar(true));
+  sidebar.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => closeSidebar(false));
+  });
+  document.addEventListener('keydown', (event) => {
+    if (menuToggle.getAttribute('aria-expanded') !== 'true') return;
+    if (event.key === 'Escape') {
+      closeSidebar(true);
+      return;
+    }
+    if (event.key === 'Tab') {
+      const focusable = Array.from(sidebar.querySelectorAll('a, button')).filter((item) => !item.disabled);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+}
+
 document.querySelectorAll('form').forEach((form) => {
   form.addEventListener('submit', () => {
     const bouton = form.querySelector('button[type="submit"]');

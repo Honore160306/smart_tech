@@ -74,9 +74,6 @@ if ($uriActuelle !== '/') {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= echapper($titre ?? 'SmartTech') ?></title>
   <meta name="theme-color" content="#c81e1e">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/bootstrap.min.css">
   <link rel="stylesheet" href="/css/dashboard.css">
   <link rel="stylesheet" href="/css/style.css">
@@ -89,6 +86,9 @@ if ($uriActuelle !== '/') {
 </div>
 <header class="smart-header">
   <div class="smart-header-main">
+     <button class="smart-menu-toggle" type="button" aria-controls="smart-sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+    </button>
     <a class="smart-brand" href="/" aria-label="SmartTech, accueil">
       <span class="smart-brand-mark" aria-hidden="true">
         <svg viewBox="0 0 32 32" focusable="false"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13L16 2Z" /><path d="m10 11 6-3.5 6 3.5v10l-6 3.5-6-3.5V11Z" /><path d="M13 16h6M16 13v6" /></svg>
@@ -123,37 +123,43 @@ if ($uriActuelle !== '/') {
       <?php endif; ?>
     </div>
   </div>
-  <nav class="smart-nav" aria-label="Navigation principale">
-    <div class="smart-nav-inner">
-      <a class="smart-nav-link <?= ($uriActuelle === '/') ? 'active' : '' ?>" href="/">Accueil</a>
-      <a class="smart-nav-link" href="/#produits">Nouveautés</a>
-      <a class="smart-nav-link" href="/#setups">Configurations</a>
-      <a class="smart-nav-link <?= (strpos($uriActuelle, '/produits') === 0) ? 'active' : '' ?>" href="/produits">Boutique</a>
-      <a class="smart-nav-link <?= (strpos($uriActuelle, '/categories') === 0) ? 'active' : '' ?>" href="/categories">Catégories</a>
-      <?php if ($uHeader && !AuthService::estVisiteur()): ?>
-        <a class="smart-nav-link <?= (strpos($uriActuelle, '/accueil') === 0) ? 'active' : '' ?>" href="/accueil">Tableau de bord</a>
-        <a class="smart-nav-link <?= (strpos($uriActuelle, '/commandes') === 0) ? 'active' : '' ?>" href="/commandes">Commandes</a>
-      <?php endif; ?>
-      <?php if (class_exists('AuthService') && AuthService::peutGererClients()): ?>
-        <a class="smart-nav-link <?= (strpos($uriActuelle, '/clients') === 0) ? 'active' : '' ?>" href="/clients">Clients</a>
-      <?php endif; ?>
-      <?php if (class_exists('AuthService') && AuthService::estAdmin()): ?>
-        <a class="smart-nav-link <?= (strpos($uriActuelle, '/corbeille') === 0) ? 'active' : '' ?>" href="/corbeille">Corbeille</a>
-      <?php endif; ?>
-    </div>
-  </nav>
-  <nav class="smart-category-nav" aria-label="Catégories rapides">
-    <div class="smart-category-nav-inner">
-      <a href="/produits?q=ordinateur"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="1.5" /><path d="M8 21h8M12 17v4" /></svg><span>PC &amp; Workstations</span></a>
-      <a href="/produits?q=processeur"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1" /><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4" /></svg><span>Composants</span></a>
-      <a href="/categories"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="1.5" /><path d="M8 22h8m-4-4v4" /></svg><span>Écrans</span></a>
-      <a href="/produits?q=clavier"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7 14h10" /></svg><span>Périphériques</span></a>
-      <a href="/produits?q=stockage"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 7h8m-8 4h8m-8 4h5m5 3h.01" /></svg><span>Stockage &amp; Réseau</span></a>
-      <a class="smart-category-sale" href="/produits?tri=prix&amp;ordre=asc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7L21 9.6l-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" /></svg><span>Offres</span></a>
-      <span class="smart-currency">Prix en <strong>Ar</strong></span>
-    </div>
-  </nav>
 </header>
+<button class="smart-sidebar-backdrop" type="button" aria-label="Fermer le menu" tabindex="-1"></button>
+<aside class="smart-sidebar" id="smart-sidebar" aria-label="Menu principal" aria-hidden="true" inert>
+  <div class="smart-sidebar-heading">
+    <span>Explorer SmartTech</span>
+    <button class="smart-sidebar-close" type="button" aria-label="Fermer le menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+    </button>
+  </div>
+  <nav class="smart-sidebar-nav" aria-label="Navigation principale">
+    <span class="smart-sidebar-label">Navigation</span>
+    <a class="smart-sidebar-link <?= ($uriActuelle === '/') ? 'active' : '' ?>" href="/">Accueil</a>
+    <a class="smart-sidebar-link" href="/#produits">Nouveautés</a>
+    <a class="smart-sidebar-link" href="/#setups">Configurations</a>
+    <a class="smart-sidebar-link <?= (strpos($uriActuelle, '/produits') === 0) ? 'active' : '' ?>" href="/produits">Boutique</a>
+    <a class="smart-sidebar-link <?= (strpos($uriActuelle, '/categories') === 0) ? 'active' : '' ?>" href="/categories">Catégories</a>
+    <?php if ($uHeader && !AuthService::estVisiteur()): ?>
+      <a class="smart-sidebar-link <?= (strpos($uriActuelle, '/accueil') === 0) ? 'active' : '' ?>" href="/accueil">Tableau de bord</a>
+      <a class="smart-sidebar-link <?= (strpos($uriActuelle, '/commandes') === 0) ? 'active' : '' ?>" href="/commandes">Commandes</a>
+    <?php endif; ?>
+    <?php if (class_exists('AuthService') && AuthService::peutGererClients()): ?>
+      <a class="smart-sidebar-link <?= (strpos($uriActuelle, '/clients') === 0) ? 'active' : '' ?>" href="/clients">Clients</a>
+    <?php endif; ?>
+    <?php if (class_exists('AuthService') && AuthService::estAdmin()): ?>
+      <a class="smart-sidebar-link <?= (strpos($uriActuelle, '/corbeille') === 0) ? 'active' : '' ?>" href="/corbeille">Corbeille</a>
+    <?php endif; ?>
+  </nav>
+  <nav class="smart-sidebar-nav smart-sidebar-categories" aria-label="Catégories rapides">
+    <span class="smart-sidebar-label">Catégories</span>
+    <a class="smart-sidebar-link" href="/produits?q=ordinateur"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="1.5" /><path d="M8 21h8M12 17v4" /></svg><span>PC &amp; Workstations</span></a>
+    <a class="smart-sidebar-link" href="/produits?q=processeur"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1" /><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4" /></svg><span>Composants</span></a>
+    <a class="smart-sidebar-link" href="/categories"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="1.5" /><path d="M8 22h8m-4-4v4" /></svg><span>Écrans</span></a>
+    <a class="smart-sidebar-link" href="/produits?q=clavier"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7 14h10" /></svg><span>Périphériques</span></a>
+    <a class="smart-sidebar-link" href="/produits?q=stockage"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 7h8m-8 4h8m-8 4h5m5 3h.01" /></svg><span>Stockage &amp; Réseau</span></a>
+    <a class="smart-sidebar-link smart-sidebar-sale" href="/produits?tri=prix&amp;ordre=asc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7L21 9.6l-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" /></svg><span>Offres</span></a>
+  </nav>
+</aside>
 
 <main class="container smart-main py-4">
   <?php if (!empty($flash) && is_array($flash)): ?>
