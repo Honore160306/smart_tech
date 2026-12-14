@@ -70,7 +70,9 @@
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+1. Navigateur : L'utilisateur saisit une URL et envoie une requête HTTP au serveur.
+2. Route : FlightPHP reçoit la requête et cherche la route correspondante pour exécuter le code associé.
+3. Réponse : La route renvoie une réponse (texte ou HTML) que le navigateur affiche à l'utilisateur.
 
 ---
 
@@ -107,7 +109,7 @@
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-…
+Les clés primaires permettent d'identifier chaque enregistrement. Les clés étrangères assurent les relations entre les tables. Des contraintes comme `<span>NOT NULL</span>`, `<span>UNIQUE</span>` et `<span>CHECK</span>` permettent de garantir la cohérence des données.
 
 **Difficultés rencontrées :** …
 
@@ -128,7 +130,7 @@
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+Nous avons utilisé **FlightPHP** pour gérer les routes et organiser les différentes fonctionnalités de l'entité Client. Les requêtes SQL sont exécutées avec **PDO** afin de communiquer avec la base de données SQLite, en utilisant des requêtes préparées pour éviter les injections SQL.
 
 ---
 
@@ -145,7 +147,7 @@
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+L'accès aux pages non autorisées est refusé. Le système vérifie la session de l'utilisateur et son rôle avant d'autoriser l'accès à chaque route. Un utilisateur non autorisé ne peut donc pas accéder aux fonctionnalités réservées aux autres rôles.
 
 ---
 
@@ -163,11 +165,11 @@
 ## Étape 9 : Jalon de fin de séance
 
 - [X]  Dépôt Git propre, avec un historique de commits lisible
-- [ ]  `README` expliquant comment installer et lancer le projet
+- [X]  `README` expliquant comment installer et lancer le projet
 - [X]  Base SQLite créée par script
-- [ ]  Liste des clients affichée depuis la base
+- [X]  Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : [github.com/Honore160306/smart_tech](https://github.com/Honore160306/smart_tech)**
 
 ---
 
@@ -194,10 +196,10 @@ Une ligne par séance de travail.
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Nous avons réussi à installer et configurer l'environnement de développement, à créer la base de données SQLite et à établir une connexion PDO fonctionnelle.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Les principales difficultés rencontrées concernaient la configuration de l'environnement, la compréhension du fonctionnement de FlightPHP.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Nous avons appris comment une requête HTTP est reçue et traitée par une route FlightPHP. Nous avons compris comment récupérer et valider les données envoyées.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Nous souhaitons approfondir la gestion des rôles et des permissions, les bonnes pratiques de sécurisation des routes, l'organisation du code avec FlightPHP et la conception du modèle de données. Nous souhaitons également obtenir des conseils pour améliorer les maquettes et l'expérience utilisateur.
